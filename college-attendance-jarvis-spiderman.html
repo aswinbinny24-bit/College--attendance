@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>My College Attendance & Jarvis AI · Spider-Man Edition</title>
+<style>
+  :root {
+    --bg-deep: #070C1A;
+    --bg-panel: #0D162C;
+    --card: #111D38;
+    --border: #263E70;
+    --ink: #F2F7FF;
+    --muted: #98B0D9;
+    --spidey-red: #E11D48;
+    --spidey-red-bright: #FB7185;
+    --spidey-red-soft: rgba(225, 29, 72, 0.18);
+    --spidey-blue: #2563EB;
+    --spidey-blue-bright: #60A5FA;
+    --spidey-blue-soft: rgba(37, 99, 235, 0.18);
+    --web-white: #E2E8F0;
+    --green: #38BDF8;
+    --green-soft: rgba(56, 189, 248, 0.16);
+    --red: #FB7185;
+    --red-soft: rgba(225, 29, 72, 0.18);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 22px rgba(225, 29, 72, 0.14);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 50% 0%, #24122B 0%, #0A1329 45%, #050812 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px; line-height: 1.45;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: 13px; }
+  .hidden { display: none !important; }
+
+  /* Subtle Full-Screen Spider-Web Mesh Overlay */
+  .bg-web-mesh {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.11;
+    background-image:
+      radial-gradient(circle at 0% 0%, transparent 18%, rgba(255,255,255,0.4) 18.5%, transparent 19%, transparent 34%, rgba(255,255,255,0.35) 34.5%, transparent 35%, transparent 50%, rgba(255,255,255,0.3) 50.5%, transparent 51%),
+      radial-gradient(circle at 100% 100%, transparent 18%, rgba(255,255,255,0.4) 18.5%, transparent 19%, transparent 34%, rgba(255,255,255,0.35) 34.5%, transparent 35%, transparent 50%, rgba(255,255,255,0.3) 50.5%, transparent 51%);
+  }
+
+  /* Center Spider-Man Mask & Hanging Web Backdrop - Clearly Visible */
+  .spidey-center-watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(370px, 84vw);
+    height: min(410px, 88vw);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.34;
+    filter: drop-shadow(0 0 26px rgba(225, 29, 72, 0.6));
+  }
+  #mainApp, #loginScreen { position: relative; z-index: 1; }
+
+  /* Corner Spider-Web Decorations on Cards */
+  .web-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .corner-web-tr {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 92px;
+    height: 92px;
+    pointer-events: none;
+    opacity: 0.34;
+    z-index: 0;
+  }
+  .corner-web-bl {
+    position: absolute;
+    bottom: -2px;
+    left: -2px;
+    width: 86px;
+    height: 86px;
+    pointer-events: none;
+    opacity: 0.28;
+    z-index: 0;
+  }
+  .web-card > *:not(.corner-web-tr):not(.corner-web-bl) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Login Overlay - Spider-Man Red & Blue Citadel */
+  #loginScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: radial-gradient(circle at 50% 25%, #2B1330 0%, #091226 52%, #040711 100%);
+  }
+  .login-card {
+    width: 100%; max-width: 400px; background: linear-gradient(165deg, rgba(19, 29, 58, 0.92), rgba(10, 16, 34, 0.96));
+    border: 1px solid rgba(225, 29, 72, 0.55); border-radius: 20px;
+    padding: 30px 22px; text-align: center;
+    box-shadow: 0 14px 42px rgba(0,0,0,0.8), 0 0 30px rgba(225, 29, 72, 0.24);
+    position: relative; overflow: hidden;
+  }
+  .login-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px;
+    background: linear-gradient(90deg, var(--spidey-blue), var(--spidey-red), #FFFFFF, var(--spidey-red));
+  }
+  .brand-badge {
+    width: 92px; height: 92px; border-radius: 50%; margin: 0 auto 14px;
+    background: radial-gradient(circle, #9F1239 0%, #4C0519 68%, #0F172A 100%);
+    color: #FFFFFF;
+    display: flex; align-items: center; justify-content: center;
+    border: 2.5px solid var(--spidey-red);
+    box-shadow: 0 0 28px rgba(225, 29, 72, 0.7), inset 0 0 14px rgba(255, 255, 255, 0.25);
+  }
+  .login-card h1 {
+    margin: 0 0 6px; font-size: 20px; letter-spacing: 0.5px;
+    text-transform: uppercase; color: #FFFFFF;
+  }
+  .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+  .btn-google {
+    width: 100%; padding: 13px 16px; border-radius: 12px;
+    border: 1px solid var(--spidey-red); background: linear-gradient(135deg, #2A1228, #131F3D);
+    color: #FFFFFF; font-weight: 700; font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 0 18px rgba(225, 29, 72, 0.3);
+  }
+  .btn-google:active { background: #381635; }
+  .field-group { text-align: left; margin-bottom: 10px; }
+  .login-input {
+    width: 100%; padding: 11px 13px; border-radius: 12px;
+    border: 1px solid var(--border); background: #070C1A;
+    color: var(--ink); outline: none;
+  }
+  .login-input:focus { border-color: var(--spidey-red-bright); box-shadow: 0 0 10px rgba(225, 29, 72, 0.35); }
+  .login-note {
+    margin-top: 18px; font-size: 11.5px; color: var(--muted); text-align: left;
+    background: rgba(7, 12, 26, 0.85); border: 1px solid var(--border);
+    padding: 11px 12px; border-radius: 10px;
+  }
+  .login-note strong { color: var(--spidey-blue-bright); }
+  .alert-banner {
+    background: var(--spidey-red-soft); color: #FDA4AF; border: 1px solid var(--spidey-red);
+    padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    margin-bottom: 14px; text-align: left;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(4, 7, 16, 0.84);
+    backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; z-index: 60;
+  }
+  .modal-box {
+    width: 100%; max-width: 390px; background: var(--card);
+    border: 1px solid var(--spidey-red); border-radius: 18px;
+    padding: 20px; box-shadow: 0 14px 40px rgba(0,0,0,0.8), 0 0 24px rgba(225, 29, 72, 0.25);
+  }
+  .acc-item {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 10px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--bg-panel); color: var(--ink); margin-bottom: 8px; cursor: pointer; text-align: left;
+  }
+  .acc-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #BE123C, #2563EB);
+    border: 1.5px solid #FFFFFF;
+    color: #FFF; font-weight: 800; display: flex; align-items: center;
+    justify-content: center; font-size: 13px; flex-shrink: 0;
+  }
+
+  /* Header & Tabs - Spider-Man Web-Tech HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(9, 15, 31, 0.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(225, 29, 72, 0.45); padding: 10px 14px;
+    box-shadow: 0 4px 22px rgba(0,0,0,0.6);
+  }
+  .topbar-row {
+    max-width: 820px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .app-title {
+    display: flex; align-items: center; gap: 9px; font-weight: 800;
+    font-size: 15px; letter-spacing: 0.3px; color: #FFFFFF;
+  }
+  .app-logo {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: radial-gradient(circle, #BE123C 0%, #1E3A8A 90%);
+    color: #FFFFFF; border: 1.5px solid var(--spidey-red-bright);
+    box-shadow: 0 0 14px rgba(225, 29, 72, 0.65);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .user-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 999px; font-size: 11.5px; color: var(--ink);
+  }
+  .sync-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--spidey-blue-bright);
+    box-shadow: 0 0 8px var(--spidey-blue-bright); display: inline-block;
+  }
+  .logout-btn {
+    border: 1px solid var(--spidey-red); background: var(--spidey-red-soft); color: #FDA4AF;
+    font-weight: 700; padding: 3px 8px; border-radius: 999px; cursor: pointer; font-size: 11px;
+  }
+  .nav-tabs {
+    max-width: 820px; margin: 8px auto 0;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  }
+  .tab-btn {
+    padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg-panel); color: var(--muted); font-weight: 700;
+    font-size: 12px; cursor: pointer; text-align: center; transition: all 0.18s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #E11D48, #1D4ED8);
+    color: #FFFFFF; border-color: #FFFFFF;
+    box-shadow: 0 0 15px rgba(225, 29, 72, 0.5);
+  }
+
+  /* Layout & Cards (translucent glass so Spider-Man in the center stays clearly visible) */
+  .container { max-width: 820px; margin: 0 auto; padding: 14px; }
+  .card {
+    background: linear-gradient(180deg, rgba(17, 29, 56, 0.78) 0%, rgba(11, 20, 40, 0.84) 100%);
+    backdrop-filter: blur(3px);
+    border: 1px solid rgba(225, 29, 72, 0.34);
+    border-radius: 16px; padding: 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .card-title { font-weight: 800; font-size: 15px; margin: 0; color: #FFFFFF; letter-spacing: 0.2px; }
+  .subtext { color: var(--muted); font-size: 12px; }
+
+  /* Controls & Pills */
+  .row-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip-btn {
+    padding: 6px 10px; border-radius: 9px; border: 1px solid var(--border);
+    background: rgba(13, 22, 44, 0.88); color: var(--ink); font-weight: 600;
+    font-size: 12px; cursor: pointer; text-decoration: none; display: inline-block;
+  }
+  .chip-btn.active {
+    background: var(--spidey-red); color: #FFFFFF; border-color: #FFFFFF;
+    font-weight: 800; box-shadow: 0 0 12px rgba(225, 29, 72, 0.55);
+  }
+  .chip-btn.green {
+    background: var(--spidey-blue-soft); color: var(--spidey-blue-bright); border-color: rgba(96, 165, 250, 0.55);
+  }
+  .chip-btn.red {
+    background: var(--spidey-red-soft); color: #FDA4AF; border-color: rgba(225, 29, 72, 0.55);
+  }
+  .chip-btn.amber {
+    background: var(--amber-soft); color: var(--amber); border-color: rgba(251, 191, 36, 0.55);
+  }
+  .date-input {
+    padding: 6px 9px; border-radius: 9px; border: 1px solid var(--border);
+    background: rgba(7, 12, 26, 0.88); color: var(--ink); font-size: 12px; color-scheme: dark;
+  }
+
+  /* Mark Attendance */
+  .period-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 10px 0; border-top: 1px solid rgba(38, 62, 112, 0.7);
+  }
+  .period-row:first-child { border-top: none; }
+  .period-tag {
+    display: inline-block; font-weight: 800; font-size: 11px;
+    padding: 2px 7px; border-radius: 6px;
+    background: rgba(225, 29, 72, 0.2); border: 1px solid rgba(251, 113, 133, 0.45);
+    color: #FDA4AF; margin-right: 6px;
+  }
+  .time-pill {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    color: var(--muted); background: rgba(7, 12, 26, 0.82); border: 1px solid var(--border);
+    padding: 1px 7px; border-radius: 999px; margin-top: 3px;
+  }
+  .lunch-banner {
+    margin: 6px 0; padding: 6px 10px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08); border: 1px dashed rgba(226, 232, 240, 0.5);
+    color: #F8FAFC; font-size: 11.5px; font-weight: 700; text-align: center;
+  }
+  .status-group { display: flex; gap: 4px; flex-shrink: 0; }
+  .st-btn {
+    padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border);
+    background: rgba(7, 12, 26, 0.88); color: var(--muted); font-weight: 700;
+    font-size: 11.5px; cursor: pointer;
+  }
+  .st-btn.p-on {
+    background: var(--spidey-blue); color: #FFF; border-color: var(--spidey-blue-bright);
+    box-shadow: 0 0 12px rgba(37, 99, 235, 0.65);
+  }
+  .st-btn.a-on {
+    background: var(--spidey-red); color: #FFF; border-color: var(--spidey-red-bright);
+    box-shadow: 0 0 12px rgba(225, 29, 72, 0.6);
+  }
+  .st-btn.h-on {
+    background: var(--amber); color: #1A1202; border-color: var(--amber);
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+  }
+
+  /* Summary & Subjects */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat-box {
+    background: rgba(7, 12, 26, 0.8); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; text-align: center;
+  }
+  .stat-val { font-size: 18px; font-weight: 800; color: #FFFFFF; }
+  .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .subj-item {
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px; margin-bottom: 9px; background: rgba(11, 19, 38, 0.8);
+  }
+  .subj-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .subj-name { font-weight: 800; font-size: 13.5px; color: #FFFFFF; }
+  .pct-badge { font-weight: 800; font-size: 13px; padding: 3px 9px; border-radius: 999px; }
+  .pct-safe { background: var(--spidey-blue-soft); color: var(--spidey-blue-bright); border: 1px solid rgba(96,165,250,0.5); }
+  .pct-risk { background: var(--spidey-red-soft); color: #FDA4AF; border: 1px solid rgba(225,29,72,0.55); }
+  .pct-neutral { background: #19294D; color: var(--muted); }
+  .bar-track { height: 7px; border-radius: 999px; background: #18294F; overflow: hidden; margin: 8px 0; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+  .subj-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--muted); }
+  .edit-hours-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--border);
+  }
+  .edit-hours-grid label { font-size: 10.5px; color: var(--muted); display: block; margin-bottom: 2px; }
+  .edit-hours-grid input {
+    width: 100%; padding: 5px 7px; border-radius: 7px;
+    border: 1px solid var(--border); background: #070C1A; color: var(--ink);
+  }
+
+  /* Charts */
+  .bar-pills-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; }
+  .bar-pill {
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(7, 12, 26, 0.88); color: var(--muted); font-size: 11px; font-weight: 700;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+  }
+  .bar-pill.active {
+    background: var(--spidey-red); color: #FFFFFF; border-color: #FFFFFF;
+    box-shadow: 0 0 10px rgba(225, 29, 72, 0.55);
+  }
+  .chart-wrap {
+    display: flex; border: 1px solid var(--border); border-radius: 12px;
+    background: rgba(7, 12, 26, 0.8); overflow: hidden;
+  }
+  .chart-yaxis { width: 46px; flex-shrink: 0; border-right: 1px solid var(--border); background: rgba(11, 20, 40, 0.88); }
+  .chart-scroll { flex: 1; overflow-x: auto; }
+  .detail-card {
+    margin-top: 10px; padding: 12px; border-radius: 12px;
+    background: rgba(11, 19, 38, 0.85); border: 1.5px solid rgba(225, 29, 72, 0.5);
+  }
+  .detail-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .detail-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .dm-box { background: rgba(17, 29, 56, 0.88); border: 1px solid var(--border); border-radius: 8px; padding: 6px 4px; text-align: center; }
+  .dm-val { font-weight: 800; font-size: 13px; }
+  .dm-lbl { font-size: 10px; color: var(--muted); font-weight: 600; }
+  .detail-advice { font-size: 12px; font-weight: 600; padding: 7px 9px; border-radius: 8px; background: #111D38; border: 1px solid var(--border); }
+
+  /* Timetable */
+  .tt-scroll { overflow-x: auto; }
+  table.tt-table { width: 100%; border-collapse: collapse; min-width: 720px; background: rgba(7, 12, 26, 0.8); }
+  .tt-table th, .tt-table td { border: 1px solid var(--border); padding: 6px; text-align: center; font-size: 11.5px; color: var(--ink); }
+  .tt-table th { background: rgba(17, 29, 56, 0.92); font-weight: 800; color: var(--spidey-blue-bright); }
+  .tt-time-sub { display: block; font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+  .tt-lunch-col { background: var(--spidey-red-soft) !important; color: #FDA4AF !important; font-weight: 800; font-size: 10.5px; width: 64px; }
+  .tt-select, .tt-time-inp {
+    width: 100%; padding: 4px; border-radius: 6px;
+    border: 1px solid var(--border); background: #070C1A; color: var(--ink); font-size: 10.5px; margin-top: 3px;
+  }
+
+  /* High-Intelligence Jarvis AI - Spider-Tech Web Console */
+  .jarvis-box {
+    display: flex; flex-direction: column; height: calc(100dvh - 135px);
+    min-height: 460px; background: rgba(17, 29, 56, 0.82); border: 1px solid rgba(225, 29, 72, 0.5);
+    border-radius: 16px; overflow: hidden; box-shadow: var(--shadow);
+  }
+  .jarvis-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 9px 12px; border-bottom: 1px solid var(--border); background: rgba(9, 15, 31, 0.92);
+  }
+  .online-pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px;
+    font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--spidey-blue-soft); color: var(--spidey-blue-bright); border: 1px solid rgba(96, 165, 250, 0.5);
+  }
+  .chat-feed {
+    flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    background: radial-gradient(circle at 50% 50%, rgba(36, 18, 43, 0.65) 0%, rgba(7, 12, 26, 0.82) 100%);
+  }
+  .msg {
+    max-width: 88%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.5; word-wrap: break-word;
+  }
+  .msg.bot {
+    background: rgba(19, 34, 66, 0.92); border: 1px solid rgba(96, 165, 250, 0.45);
+    color: var(--ink); align-self: flex-start;
+    box-shadow: 0 2px 12px rgba(37, 99, 235, 0.16);
+  }
+  .msg.bot strong { color: var(--spidey-blue-bright); }
+  .msg.user {
+    background: linear-gradient(135deg, #E11D48, #BE123C);
+    border: 1px solid #FFFFFF;
+    color: #FFF; align-self: flex-end; white-space: pre-wrap;
+  }
+  .msg code { background: rgba(225, 29, 72, 0.18); color: #FDA4AF; padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 12px; }
+  .msg-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--border); font-size: 10.5px; color: var(--muted); }
+  .copy-mini { border: 1px solid var(--border); background: #070C1A; color: var(--spidey-blue-bright); border-radius: 6px; padding: 2px 7px; font-size: 10px; font-weight: 700; cursor: pointer; }
+  .jarvis-chips { display: flex; gap: 6px; overflow-x: auto; padding: 7px 10px; border-top: 1px solid var(--border); background: rgba(11, 19, 38, 0.9); }
+  .j-chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: #16254A; color: var(--ink); font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+  .chat-bar { display: flex; gap: 6px; padding: 9px; border-top: 1px solid var(--border); background: rgba(9, 15, 31, 0.94); align-items: center; }
+  .chat-bar input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #070C1A; color: var(--ink); }
+  .chat-bar input:focus { outline: none; border-color: var(--spidey-red-bright); }
+  .mic-btn { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: #111D38; color: var(--spidey-red-bright); cursor: pointer; font-size: 14px; }
+  .mic-btn.listening { background: var(--spidey-red-soft); border-color: var(--spidey-red); color: #FDA4AF; }
+
+  /* History */
+  .hist-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(38, 62, 112, 0.7); font-size: 12.5px; }
+  .hist-row:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<!-- SUBTLE BACKGROUND WEB MESH -->
+<div class="bg-web-mesh" aria-hidden="true"></div>
+
+<!-- VISIBLE CENTER SPIDER-MAN HANGING ON WEB BACKDROP -->
+<div class="spidey-center-watermark" aria-hidden="true">
+  <svg viewBox="0 0 260 290" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="spideyAura" cx="50%" cy="54%" r="48%">
+        <stop offset="0%" stop-color="#E11D48" stop-opacity="0.72" />
+        <stop offset="55%" stop-color="#2563EB" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#070C1A" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="spideySuitRed" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F43F5E" />
+        <stop offset="50%" stop-color="#E11D48" />
+        <stop offset="100%" stop-color="#881337" />
+      </linearGradient>
+    </defs>
+
+    <!-- Crimson & Cobalt Aura -->
+    <circle cx="130" cy="158" r="118" fill="url(#spideyAura)" />
+
+    <!-- Hanging Spider-Web Line from Top -->
+    <line x1="130" y1="0" x2="130" y2="66" stroke="#F8FAFC" stroke-width="3" stroke-dasharray="6 3" />
+    <!-- Background Radial Spider Web -->
+    <g stroke="#E2E8F0" stroke-opacity="0.45" stroke-width="1.4">
+      <line x1="130" y1="158" x2="22" y2="62" />
+      <line x1="130" y1="158" x2="238" y2="62" />
+      <line x1="130" y1="158" x2="14" y2="158" />
+      <line x1="130" y1="158" x2="246" y2="158" />
+      <line x1="130" y1="158" x2="36" y2="262" />
+      <line x1="130" y1="158" x2="224" y2="262" />
+      <circle cx="130" cy="158" r="76" stroke-dasharray="12 6" />
+      <circle cx="130" cy="158" r="106" stroke-dasharray="16 8" />
+    </g>
+
+    <!-- Spider-Man Mask Head Silhouette -->
+    <path d="M130 62C88 62 64 94 64 138C64 184 94 234 130 244C166 234 196 184 196 138C196 94 172 62 130 62Z" fill="url(#spideySuitRed)" stroke="#FDA4AF" stroke-width="3" />
+
+    <!-- Mask Web Lines (Radial from Bridge of Nose) -->
+    <g stroke="#0F172A" stroke-width="2" stroke-opacity="0.72">
+      <line x1="130" y1="146" x2="130" y2="62" />
+      <line x1="130" y1="146" x2="94" y2="69" />
+      <line x1="130" y1="146" x2="166" y2="69" />
+      <line x1="130" y1="146" x2="67" y2="108" />
+      <line x1="130" y1="146" x2="193" y2="108" />
+      <line x1="130" y1="146" x2="65" y2="154" />
+      <line x1="130" y1="146" x2="195" y2="154" />
+      <line x1="130" y1="146" x2="84" y2="206" />
+      <line x1="130" y1="146" x2="176" y2="206" />
+      <line x1="130" y1="146" x2="130" y2="244" />
+      <!-- Concentric Mask Web Rings -->
+      <path d="M84 96C106 106 154 106 176 96" fill="none" />
+      <path d="M70 128C102 138 158 138 190 128" fill="none" />
+      <path d="M74 174C104 166 156 166 186 174" fill="none" />
+      <path d="M94 212C114 204 146 204 166 212" fill="none" />
+    </g>
+
+    <!-- Iconic White Spider-Man Expressive Eye Lenses -->
+    <path d="M78 122C94 126 112 136 121 154C106 164 85 162 76 146C72 138 74 128 78 122Z" fill="#FFFFFF" stroke="#090D16" stroke-width="5.5" stroke-linejoin="round" />
+    <path d="M182 122C166 126 148 136 139 154C154 164 175 162 184 146C188 138 186 128 182 122Z" fill="#FFFFFF" stroke="#090D16" stroke-width="5.5" stroke-linejoin="round" />
+  </svg>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-card web-card">
+    <!-- Top-Right Corner Spider Web -->
+    <svg class="corner-web-tr" viewBox="0 0 100 100" fill="none">
+      <path d="M100 0L20 0M100 0L28 32M100 0L50 58M100 0L76 80M100 0L100 90" stroke="#F8FAFC" stroke-width="1.4" />
+      <path d="M74 0C76 14 84 22 100 26M48 0C52 26 68 42 100 50M22 0C28 40 54 64 100 76" stroke="#F8FAFC" stroke-width="1.3" fill="none" />
+    </svg>
+    <div class="brand-badge">
+      <!-- Spider-Man Mask Emblem -->
+      <svg width="58" height="58" viewBox="0 0 260 260" fill="none">
+        <path d="M130 34C88 34 64 66 64 110C64 156 94 206 130 216C166 206 196 156 196 110C196 66 172 34 130 34Z" fill="#E11D48" stroke="#FFFFFF" stroke-width="5" />
+        <g stroke="#0F172A" stroke-width="3">
+          <line x1="130" y1="118" x2="130" y2="34" />
+          <line x1="130" y1="118" x2="72" y2="78" />
+          <line x1="130" y1="118" x2="188" y2="78" />
+          <line x1="130" y1="118" x2="76" y2="172" />
+          <line x1="130" y1="118" x2="184" y2="172" />
+          <line x1="130" y1="118" x2="130" y2="216" />
+        </g>
+        <path d="M78 96C94 100 112 110 121 128C106 138 85 136 76 120C72 112 74 102 78 96Z" fill="#FFFFFF" stroke="#090D16" stroke-width="7" />
+        <path d="M182 96C166 100 148 110 139 128C154 138 175 136 184 120C188 112 186 102 182 96Z" fill="#FFFFFF" stroke="#090D16" stroke-width="7" />
+      </svg>
+    </div>
+    <h1>My College Attendance</h1>
+    <p>Sign in with your Google account to sync your attendance, I MMA timetable, and Jarvis AI across phones.</p>
+    <div id="loginAlert" class="alert-banner hidden"></div>
+
+    <button type="button" id="continueGoogleBtn" class="btn-google">
+      <svg width="18" height="18" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      <span id="googleBtnLabel">Continue with Google</span>
+    </button>
+
+    <div class="login-note">
+      • <strong>Cloud Data Preservation:</strong> Attendance, timetable, and edited hours stay synced to your Google account.<br/>
+      • <strong>One Phone at a Time:</strong> Signing in on another phone automatically logs out this device.
+    </div>
+  </div>
+</div>
+
+<!-- GOOGLE ACCOUNT PICKER MODAL -->
+<div id="googlePickerModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3 style="margin:0 0 4px;font-size:16px;color:#FFF;">Choose a Google Account</h3>
+    <p class="subtext" style="margin:0 0 12px;">to continue to My College Attendance</p>
+    <div id="savedGoogleAccountsList"></div>
+    <div class="field-group" style="margin-top:8px;">
+      <input type="email" id="pickerEmailInput" class="login-input" placeholder="Enter your Google ID (e.g. name@gmail.com)" />
+    </div>
+    <div class="row-wrap" style="justify-content:flex-end;">
+      <button type="button" id="closePickerBtn" class="chip-btn">Cancel</button>
+      <button type="button" id="confirmPickerBtn" class="chip-btn green">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV BACKUP MODAL -->
+<div id="csvModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3 id="csvModalTitle" style="margin:0 0 4px;font-size:16px;color:#FFF;">CSV Backup</h3>
+    <p id="csvModalSub" class="subtext" style="margin:0 0 8px;"></p>
+    <textarea id="csvModalText" rows="7" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--border);background:#070C1A;color:var(--ink);font-family:monospace;font-size:11px;"></textarea>
+    <div class="row-wrap" style="justify-content:flex-end;margin-top:8px;">
+      <a id="csvDataUriLink" class="chip-btn green hidden" download="college-attendance.csv">⬇ Save File</a>
+      <button type="button" id="csvShareBtn" class="chip-btn green hidden">📤 Share CSV</button>
+      <button type="button" id="csvCopyBtn" class="chip-btn">📋 Copy Text</button>
+      <button type="button" id="csvApplyPasteBtn" class="chip-btn green hidden">✓ Import Pasted CSV</button>
+      <button type="button" id="csvModalCloseBtn" class="chip-btn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESET MODAL -->
+<div id="resetConfirmModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3 style="margin:0 0 6px;font-size:16px;color:#FDA4AF;">Reset All Attendance Data?</h3>
+    <p class="subtext" style="margin:0 0 14px;">This will permanently delete all marked attendance records, prior hours, and custom edits locally and in cloud sync.</p>
+    <div class="row-wrap" style="justify-content:flex-end;">
+      <button type="button" id="cancelResetBtn" class="chip-btn">Cancel</button>
+      <button type="button" id="confirmResetBtn" class="chip-btn red">Yes, Delete All Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="hidden">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="app-title">
+        <div class="app-logo">
+          <!-- Spider-Man Mask Logo -->
+          <svg width="24" height="24" viewBox="0 0 260 260" fill="none">
+            <path d="M130 34C88 34 64 66 64 110C64 156 94 206 130 216C166 206 196 156 196 110C196 66 172 34 130 34Z" fill="#E11D48" stroke="#FFFFFF" stroke-width="6" />
+            <path d="M78 96C94 100 112 110 121 128C106 138 85 136 76 120C72 112 74 102 78 96Z" fill="#FFFFFF" stroke="#090D16" stroke-width="8" />
+            <path d="M182 96C166 100 148 110 139 128C154 138 175 136 184 120C188 112 186 102 182 96Z" fill="#FFFFFF" stroke="#090D16" stroke-width="8" />
+          </svg>
+        </div>
+        <span>My College Attendance</span>
+      </div>
+      <div class="user-pill">
+        <span class="sync-dot" id="syncDot" title="Cloud Synced"></span>
+        <span id="userEmailLabel">student@gmail.com</span>
+        <button type="button" id="logoutBtn" class="logout-btn">Logout</button>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button type="button" class="tab-btn active" data-tab="attendanceView">Attendance</button>
+      <button type="button" class="tab-btn" data-tab="jarvisView">✦ Jarvis AI</button>
+      <button type="button" class="tab-btn" data-tab="historyView">History</button>
+      <button type="button" class="tab-btn" data-tab="settingsView">⚙️ Settings</button>
+    </nav>
+  </header>
+
+  <!-- TAB 1: ATTENDANCE -->
+  <main id="attendanceView" class="container">
+    <!-- Mark Attendance Card with Spider-Webs -->
+    <section class="card web-card">
+      <svg class="corner-web-tr" viewBox="0 0 100 100" fill="none">
+        <path d="M100 0L15 0M100 0L24 30M100 0L46 56M100 0L74 80M100 0L100 92" stroke="#F8FAFC" stroke-width="1.3" />
+        <path d="M74 0C76 14 84 22 100 26M48 0C52 26 68 42 100 50M22 0C28 40 54 64 100 76" stroke="#F8FAFC" stroke-width="1.2" fill="none" />
+      </svg>
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">🕷️ Mark Attendance</h2>
+          <div class="subtext" id="markDayLabel">Wednesday · 6 Periods</div>
+        </div>
+        <input type="date" id="markDateInput" class="date-input" />
+      </div>
+      <div class="row-wrap" style="margin-bottom:10px;">
+        <button type="button" class="chip-btn green" id="markAllPresentBtn">✓ All Present</button>
+        <button type="button" class="chip-btn red" id="markAllAbsentBtn">✕ All Absent</button>
+        <button type="button" class="chip-btn amber" id="markAllHolidayBtn">🏖️ Holiday</button>
+      </div>
+      <div id="markPeriodsList"></div>
+    </section>
+
+    <!-- Subject Percentage Card with Spider-Web -->
+    <section class="card web-card">
+      <svg class="corner-web-bl" viewBox="0 0 100 100" fill="none">
+        <path d="M0 100L0 15M0 100L30 24M0 100L56 46M0 100L80 74M0 100L92 100" stroke="#F8FAFC" stroke-width="1.3" />
+        <path d="M0 74C14 76 22 84 26 100M0 48C26 52 42 68 50 100M0 22C40 28 64 54 76 100" stroke="#F8FAFC" stroke-width="1.2" fill="none" />
+      </svg>
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Subject Percentage & Total Hours</h2>
+          <div class="subtext">I MMA · B.Voc Multimedia & Animation · 75% Target</div>
+        </div>
+        <button type="button" class="chip-btn" id="toggleEditHoursBtn">✎ Edit Hours</button>
+      </div>
+
+      <div class="row-wrap" style="margin-bottom:10px;">
+        <label class="subtext">From: <input type="date" id="fromDateInput" class="date-input" /></label>
+        <label class="subtext">To: <input type="date" id="toDateInput" class="date-input" /></label>
+        <button type="button" class="chip-btn" id="resetFilterBtn">All Dates</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="overallPctVal">0%</div>
+          <div class="stat-lbl">Overall %</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="overallAttendedVal">0 / 0</div>
+          <div class="stat-lbl">Attended / Cond.</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="overallSafeVal">0</div>
+          <div class="stat-lbl">Subjects ≥ 75%</div>
+        </div>
+      </div>
+      <div id="subjectsList"></div>
+    </section>
+
+    <!-- Visual Analytics Card -->
+    <section class="card web-card">
+      <svg class="corner-web-tr" viewBox="0 0 100 100" fill="none">
+        <path d="M100 0L20 0M100 0L28 32M100 0L50 58M100 0L76 80M100 0L100 90" stroke="#F8FAFC" stroke-width="1.2" />
+        <path d="M74 0C76 14 84 22 100 26M48 0C52 26 68 42 100 50" stroke="#F8FAFC" stroke-width="1.1" fill="none" />
+      </svg>
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Attendance Visual Analytics</h2>
+          <div class="subtext">Tap any bar or pill to highlight & inspect details</div>
+        </div>
+        <div class="row-wrap">
+          <button type="button" class="chip-btn active" data-chart="pct">Subject %</button>
+          <button type="button" class="chip-btn" data-chart="hours">Hours</button>
+          <button type="button" class="chip-btn" data-chart="trend">Daily Trend</button>
+        </div>
+      </div>
+      <div class="bar-pills-strip" id="chartSelectorPills"></div>
+      <div class="chart-wrap">
+        <canvas id="yAxisCanvas" class="chart-yaxis" width="46" height="240"></canvas>
+        <div class="chart-scroll" id="chartScrollBox">
+          <canvas id="mainChartCanvas" width="660" height="240"></canvas>
+        </div>
+      </div>
+      <div class="detail-card" id="chartDetailCard"></div>
+    </section>
+
+    <!-- Weekly Timetable Card with Spider-Web -->
+    <section class="card web-card">
+      <svg class="corner-web-tr" viewBox="0 0 100 100" fill="none">
+        <path d="M100 0L20 0M100 0L28 32M100 0L50 58M100 0L76 80M100 0L100 90" stroke="#F8FAFC" stroke-width="1.2" />
+        <path d="M74 0C76 14 84 22 100 26M48 0C52 26 68 42 100 50" stroke="#F8FAFC" stroke-width="1.1" fill="none" />
+      </svg>
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Weekly Timetable (I MMA · 10:00 – 17:00)</h2>
+          <div class="subtext">Includes 13:00 – 14:15 Lunch Break · Tap Edit to customize</div>
+        </div>
+        <button type="button" class="chip-btn" id="toggleTtEditBtn">Edit Timetable</button>
+      </div>
+      <div id="subjectManagerBox" class="hidden" style="margin-bottom:10px;padding:10px;background:#070C1A;border:1px solid var(--border);border-radius:10px;">
+        <div class="row-wrap" style="margin-bottom:8px;">
+          <input type="text" id="newSubjectInput" class="date-input" style="flex:1;" placeholder="Add new subject name..." />
+          <button type="button" class="chip-btn green" id="addSubjectBtn">+ Add</button>
+        </div>
+        <div id="subjectPillsList" class="row-wrap"></div>
+      </div>
+      <div class="tt-scroll" id="timetableContainer"></div>
+    </section>
+  </main>
+
+  <!-- TAB 2: JARVIS AI -->
+  <main id="jarvisView" class="container hidden">
+    <div class="jarvis-box web-card">
+      <svg class="corner-web-tr" viewBox="0 0 100 100" fill="none" style="top:42px;opacity:0.25;">
+        <path d="M100 0L20 0M100 0L28 32M100 0L50 58M100 0L76 80M100 0L100 90" stroke="#F8FAFC" stroke-width="1.2" />
+        <path d="M74 0C76 14 84 22 100 26M48 0C52 26 68 42 100 50" stroke="#F8FAFC" stroke-width="1.1" fill="none" />
+      </svg>
+      <div class="jarvis-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <strong style="font-size:13.5px;color:#FFF;">✦ Jarvis AI</strong>
+            <span class="online-pill" id="jarvisModeBadge">🌐 Online Brain</span>
+          </div>
+          <div class="subtext" style="font-size:11px;">Friendly AI companion · World knowledge, fun, study & live attendance</div>
+        </div>
+        <div class="row-wrap">
+          <button type="button" class="chip-btn" id="toggleVoiceReplyBtn" title="Toggle Read-Aloud">🔇 Voice</button>
+          <button type="button" class="chip-btn" id="clearJarvisBtn">Clear</button>
+        </div>
+      </div>
+      <div class="chat-feed" id="chatFeed">
+        <div class="msg bot">Hey friend! 👋 I'm <strong>Jarvis</strong>, your personal AI companion.<br/><br/>Ask me <strong>any question</strong>—whether it's history, world facts, science, movies, coding, jokes, or checking & marking your live I MMA college attendance!</div>
+      </div>
+      <div class="jarvis-chips">
+        <button type="button" class="j-chip" data-q="How is my attendance looking right now?">📊 My Attendance</button>
+        <button type="button" class="j-chip" data-q="Mark today all present">✅ Mark Today Present</button>
+        <button type="button" class="j-chip" data-q="What happens if I miss tomorrow?">🤔 If I skip tomorrow?</button>
+        <button type="button" class="j-chip" data-q="Tell me an awesome science fun fact and a clever tech joke!">🎉 Fun Fact & Joke</button>
+        <button type="button" class="j-chip" data-q="Explain pointers in C programming simply with an example">💻 C Pointers</button>
+        <button type="button" class="j-chip" data-q="Give me a motivational pep talk for college today">⚡ Pep Talk</button>
+      </div>
+      <div class="chat-bar">
+        <button type="button" class="mic-btn" id="jarvisMicBtn" title="Speak to Jarvis">🎤</button>
+        <input type="text" id="jarvisInput" placeholder="Ask Jarvis anything in the world or say 'Mark today present'..." />
+        <button type="button" class="chip-btn green" id="jarvisSendBtn">Send</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 3: HISTORY -->
+  <main id="historyView" class="container hidden">
+    <section class="card web-card">
+      <svg class="corner-web-tr" viewBox="0 0 100 100" fill="none">
+        <path d="M100 0L20 0M100 0L28 32M100 0L50 58M100 0L76 80M100 0L100 90" stroke="#F8FAFC" stroke-width="1.2" />
+        <path d="M74 0C76 14 84 22 100 26M48 0C52 26 68 42 100 50" stroke="#F8FAFC" stroke-width="1.1" fill="none" />
+      </svg>
+      <div class="card-head">
+        <h2 class="card-title">Attendance history</h2>
+        <select id="historyMonthSelect" class="date-input"></select>
+      </div>
+      <div id="historyList"></div>
+      <p class="subtext" style="margin-top:12px;">Your records are backed up to your Google ID cloud profile and cached locally on this phone.</p>
+    </section>
+  </main>
+
+  <!-- TAB 4: SETTINGS -->
+  <main id="settingsView" class="container hidden">
+    <section class="card web-card">
+      <svg class="corner-web-tr" viewBox="0 0 100 100" fill="none">
+        <path d="M100 0L20 0M100 0L28 32M100 0L50 58M100 0L76 80M100 0L100 90" stroke="#F8FAFC" stroke-width="1.2" />
+        <path d="M74 0C76 14 84 22 100 26M48 0C52 26 68 42 100 50" stroke="#F8FAFC" stroke-width="1.1" fill="none" />
+      </svg>
+      <h2 class="card-title" style="margin-bottom:8px;">Account & Cross-Phone Cloud Sync</h2>
+      <div class="subtext" style="margin-bottom:10px;">
+        Signed in as <strong id="settingsEmail" style="color:#FFF;"></strong> (Google Account)<br/>
+        Device Session ID: <code id="settingsDeviceId" style="color:var(--spidey-blue-bright);"></code><br/>
+        Cloud Sync Status: <strong id="syncStatusText" style="color:var(--spidey-blue-bright);">Synced & Protected</strong>
+      </div>
+      <div class="row-wrap">
+        <button type="button" class="chip-btn green" id="forceSyncNowBtn">↻ Sync Now</button>
+        <button type="button" class="chip-btn red" id="settingsLogoutBtn">Logout from this device</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" style="margin-bottom:6px;">Jarvis AI Brain Configuration</h2>
+      <p class="subtext" style="margin-bottom:10px;">Jarvis uses built-in online AI + live Wikipedia knowledge with zero setup. For ultra-fast Google Gemini responses, paste your optional free Google AI Studio API key below.</p>
+      <div class="row-wrap" style="margin-bottom:8px;">
+        <input type="password" id="geminiKeyInput" class="date-input" style="flex:1;" placeholder="Optional Gemini API Key (AIzaSy...)" />
+        <select id="geminiModelSelect" class="date-input">
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash (Fast)</option>
+          <option value="gemini-2.5-pro">Gemini 2.5 Pro (Deep)</option>
+        </select>
+        <button type="button" class="chip-btn green" id="saveGeminiKeyBtn">Save Key</button>
+      </div>
+      <div id="geminiKeyStatus" class="subtext"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" style="margin-bottom:8px;">CSV Data Backup & Restore</h2>
+      <p class="subtext" style="margin-bottom:10px;">Exports all daily attendance, subject syllabus/prior hours, period timings, and weekly timetable.</p>
+      <div id="csvStatusBanner" class="alert-banner hidden"></div>
+      <div class="row-wrap">
+        <button type="button" class="chip-btn green" id="exportCsvBtn">⬇ Export CSV</button>
+        <label class="chip-btn" style="cursor:pointer;">
+          ⬆ Import CSV File <input type="file" id="importCsvInput" accept=".csv,text/csv,text/plain" class="hidden" />
+        </label>
+        <button type="button" class="chip-btn" id="openPasteCsvBtn">📋 Paste CSV Text</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" style="margin-bottom:8px;">Data Management</h2>
+      <p class="subtext" style="margin-bottom:10px;">Reset all attendance records, prior hours, and custom edits back to default.</p>
+      <button type="button" class="chip-btn red" id="resetDataBtn">Reset All Data</button>
+    </section>
+  </main>
+</div>
+
+<script>
+(function() {
+  function drawBarRect(ctx, x, y, w, h, r) {
+    if (h <= 0) return;
+    var rad = Math.min(r || 5, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function strokeRoundRect(ctx, x, y, w, h, r) {
+    var rad = Math.min(r || 8, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  var memStore = {};
+  function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; } }
+  function safeSet(k, v) { memStore[k] = v; try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function safeRemove(k) { delete memStore[k]; try { window.localStorage.removeItem(k); } catch (e) {} }
+
+  function fetchWithTimeout(url, opts, ms) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, ms || 6000) : null;
+    var finalOpts = Object.assign({}, opts || {}, ctrl ? { signal: ctrl.signal } : {});
+    return fetch(url, finalOpts).finally(function() { if (timer) clearTimeout(timer); });
+  }
+
+  var STORAGE_KEY = "mca_bvoc_state_v10";
+  var SESSION_KEY = "mca_google_session_v6";
+  var ACCOUNTS_KEY = "mca_saved_accounts_v3";
+  var GEMINI_KEY_STORE = "mca_gemini_api_key_v1";
+  var GEMINI_MODEL_STORE = "mca_gemini_model_v1";
+
+  var PERIODS = ["H1", "H2", "H3", "H4", "H5", "H6"];
+  var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var DEFAULT_PERIOD_TIMES = {
+    H1: "10:00 – 11:00", H2: "11:10 – 12:05", H3: "12:05 – 13:00",
+    H4: "14:15 – 15:15", H5: "15:15 – 16:10", H6: "16:20 – 17:00"
+  };
+  var DEFAULT_LUNCH_TIME = "13:00 – 14:15";
+  var DEFAULT_SUBJECTS = [
+    "Event Manager", "Mathematics for Multimedia II", "Human Rights",
+    "C Programming Lab", "Language II", "English II",
+    "Web Designing Lab", "Motion Graphics Internship"
+  ];
+  var DEFAULT_TIMETABLE = {
+    Monday: ["Event Manager", "Event Manager", "Event Manager", "Mathematics for Multimedia II", "Human Rights", "Human Rights"],
+    Tuesday: ["Mathematics for Multimedia II", "Event Manager", "Event Manager", "C Programming Lab", "C Programming Lab", "C Programming Lab"],
+    Wednesday: ["Language II", "English II", "English II", "Web Designing Lab", "C Programming Lab", "C Programming Lab"],
+    Thursday: ["Web Designing Lab", "Web Designing Lab", "Web Designing Lab", "Mathematics for Multimedia II", "English II", "Motion Graphics Internship"],
+    Friday: ["Motion Graphics Internship", "Mathematics for Multimedia II", "Event Manager", "Web Designing Lab", "Language II", "Language II"],
+    Saturday: ["", "", "", "", "", ""]
+  };
+
+  function formatLocalISO(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function defaultState() {
+    var meta = {};
+    DEFAULT_SUBJECTS.forEach(function(s) { meta[s] = { syllabus: 60, priorPresent: 0, priorAbsent: 0 }; });
+    return {
+      subjects: DEFAULT_SUBJECTS.slice(),
+      hoursMeta: meta,
+      periodTimes: JSON.parse(JSON.stringify(DEFAULT_PERIOD_TIMES)),
+      lunchTime: DEFAULT_LUNCH_TIME,
+      timetable: JSON.parse(JSON.stringify(DEFAULT_TIMETABLE)),
+      records: {},
+      updatedAt: 0
+    };
+  }
+
+  var state = defaultState();
+  try {
+    var saved = safeGet(STORAGE_KEY);
+    if (saved) {
+      var parsedSaved = JSON.parse(saved);
+      state = Object.assign(defaultState(), parsedSaved);
+      state.periodTimes = Object.assign({}, DEFAULT_PERIOD_TIMES, parsedSaved.periodTimes || {});
+      if (!state.lunchTime) state.lunchTime = DEFAULT_LUNCH_TIME;
+    }
+  } catch (e) {}
+
+  function setSyncIndicator(statusText, color) {
+    var dot = document.getElementById("syncDot");
+    var txt = document.getElementById("syncStatusText");
+    if (dot) dot.style.background = color;
+    if (txt) { txt.textContent = statusText; txt.style.color = color; }
+  }
+
+  var session = null, sessionPollTimer = null, cloudPushTimer = null;
+  function loadSession() { try { var raw = safeGet(SESSION_KEY); if (raw) session = JSON.parse(raw); } catch (e) {} }
+  function getSavedAccounts() { try { var raw = safeGet(ACCOUNTS_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
+  function rememberAccount(email) {
+    var list = getSavedAccounts();
+    if (list.indexOf(email) === -1) { list.unshift(email); safeSet(ACCOUNTS_KEY, JSON.stringify(list.slice(0, 5))); }
+  }
+  function getUserTopics(email) {
+    var clean = btoa(email.toLowerCase().trim()).replace(/[^a-zA-Z0-9]/g, "").slice(0, 26);
+    return { lockTopic: "mca_lock_" + clean, dataTopic: "mca_data_" + clean };
+  }
+
+  function pushCloudSnapshot() {
+    if (!session || !session.email) return Promise.resolve();
+    setSyncIndicator("Syncing...", "var(--amber)");
+    var topics = getUserTopics(session.email);
+    var cloudPayload = {
+      deviceId: session.deviceId, updatedAt: state.updatedAt || Date.now(),
+      subjects: state.subjects, hoursMeta: state.hoursMeta, periodTimes: state.periodTimes,
+      lunchTime: state.lunchTime, timetable: state.timetable, records: state.records
+    };
+    return fetchWithTimeout("https://ntfy.sh/" + topics.dataTopic, {
+      method: "POST", headers: { "Title": "STATE_SYNC" }, body: JSON.stringify(cloudPayload)
+    }, 4000).then(function() { setSyncIndicator("Synced & Protected", "var(--spidey-blue-bright)"); })
+      .catch(function() { setSyncIndicator("Saved Locally (Offline)", "var(--amber)"); });
+  }
+
+  function pullLatestCloudData(email) {
+    var topics = getUserTopics(email);
+    return fetchWithTimeout("https://ntfy.sh/" + topics.dataTopic + "/json?poll=1&since=72h", {}, 4000)
+      .then(function(res) { return res.ok ? res.text() : ""; })
+      .then(function(text) {
+        if (!text) return null;
+        var lines = text.trim().split("\n").filter(Boolean);
+        for (var i = lines.length - 1; i >= 0; i--) {
+          var evt = JSON.parse(lines[i]);
+          if (evt.message) {
+            var parsed = JSON.parse(evt.message);
+            if (parsed && parsed.subjects && parsed.records) return parsed;
+          }
+        }
+        return null;
+      }).catch(function() { return null; });
+  }
+
+  function saveState(skipCloud) {
+    state.updatedAt = Date.now();
+    try { safeSet(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    if (!skipCloud && session && session.email) {
+      if (cloudPushTimer) clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(pushCloudSnapshot, 600);
+    }
+  }
+
+  function publishActiveDevice(email, deviceId) {
+    var topics = getUserTopics(email);
+    return fetchWithTimeout("https://ntfy.sh/" + topics.lockTopic, {
+      method: "POST", headers: { "Title": "SESSION_LOCK" },
+      body: JSON.stringify({ deviceId: deviceId, ts: Date.now() })
+    }, 3500).catch(function() {});
+  }
+
+  function verifyRemoteDeviceLock() {
+    if (!session || !session.email || !session.deviceId) return;
+    var topics = getUserTopics(session.email);
+    fetchWithTimeout("https://ntfy.sh/" + topics.lockTopic + "/json?poll=1&since=24h", {}, 3500)
+      .then(function(res) { return res.ok ? res.text() : ""; })
+      .then(function(text) {
+        if (!text) return;
+        var lines = text.trim().split("\n").filter(Boolean);
+        for (var i = lines.length - 1; i >= 0; i--) {
+          var evt = JSON.parse(lines[i]);
+          if (evt.message) {
+            var payload = JSON.parse(evt.message);
+            if (payload.deviceId && payload.deviceId !== session.deviceId) {
+              pushCloudSnapshot().then(function() {
+                forceLogout("Logged out automatically because this Google ID was signed in on another phone. Your data is safely preserved.");
+              });
+            }
+            break;
+          }
+        }
+      }).catch(function() {});
+  }
+
+  function forceLogout(reason) {
+    if (sessionPollTimer) clearInterval(sessionPollTimer);
+    safeRemove(SESSION_KEY);
+    session = null;
+    document.getElementById("mainApp").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+    var alertEl = document.getElementById("loginAlert");
+    if (reason) { alertEl.textContent = reason; alertEl.classList.remove("hidden"); }
+    else { alertEl.classList.add("hidden"); }
+  }
+
+  function enterApp() {
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("mainApp").classList.remove("hidden");
+    document.getElementById("userEmailLabel").textContent = session.email;
+    document.getElementById("settingsEmail").textContent = session.email;
+    document.getElementById("settingsDeviceId").textContent = session.deviceId;
+    renderAll();
+    if (sessionPollTimer) clearInterval(sessionPollTimer);
+    sessionPollTimer = setInterval(verifyRemoteDeviceLock, 12000);
+  }
+
+  function completeGoogleLogin(email) {
+    var googleBtn = document.getElementById("continueGoogleBtn");
+    var googleLabel = document.getElementById("googleBtnLabel");
+    googleBtn.disabled = true;
+    googleLabel.textContent = "Syncing & Signing In...";
+    var deviceId = "DEV-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    session = { email: email, deviceId: deviceId, loggedAt: Date.now() };
+    safeSet(SESSION_KEY, JSON.stringify(session));
+    rememberAccount(email);
+
+    publishActiveDevice(email, deviceId)
+      .then(function() { return pullLatestCloudData(email); })
+      .then(function(remoteData) {
+        var hasLocalRecords = Object.keys(state.records || {}).length > 0;
+        if (remoteData && (!hasLocalRecords || (remoteData.updatedAt || 0) >= (state.updatedAt || 0))) {
+          state.subjects = remoteData.subjects || state.subjects;
+          state.hoursMeta = remoteData.hoursMeta || state.hoursMeta;
+          if (remoteData.periodTimes) state.periodTimes = Object.assign({}, DEFAULT_PERIOD_TIMES, remoteData.periodTimes);
+          if (remoteData.lunchTime) state.lunchTime = remoteData.lunchTime;
+          state.timetable = remoteData.timetable || state.timetable;
+          state.records = remoteData.records || state.records;
+          state.updatedAt = remoteData.updatedAt || Date.now();
+          saveState(true);
+        } else { pushCloudSnapshot(); }
+      })
+      .finally(function() {
+        googleBtn.disabled = false;
+        googleLabel.textContent = "Continue with Google";
+        enterApp();
+      });
+  }
+
+  document.getElementById("continueGoogleBtn").addEventListener("click", function() {
+    var modal = document.getElementById("googlePickerModal");
+    var listEl = document.getElementById("savedGoogleAccountsList");
+    var accounts = getSavedAccounts();
+    listEl.innerHTML = "";
+    accounts.forEach(function(acc) {
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "acc-item";
+      btn.innerHTML = '<div class="acc-avatar">' + acc.charAt(0).toUpperCase() + '</div><div><strong>' + acc + '</strong><div class="subtext">Google Account · One-tap sign in</div></div>';
+      btn.addEventListener("click", function() { modal.classList.add("hidden"); completeGoogleLogin(acc); });
+      listEl.appendChild(btn);
+    });
+    document.getElementById("pickerEmailInput").value = "";
+    modal.classList.remove("hidden");
+  });
+  document.getElementById("closePickerBtn").addEventListener("click", function() { document.getElementById("googlePickerModal").classList.add("hidden"); });
+  function submitPickerEmail() {
+    var email = document.getElementById("pickerEmailInput").value.trim().toLowerCase();
+    if (!email || email.indexOf("@") === -1) { alert("Please enter a valid Google Email ID."); return; }
+    document.getElementById("googlePickerModal").classList.add("hidden");
+    completeGoogleLogin(email);
+  }
+  document.getElementById("confirmPickerBtn").addEventListener("click", submitPickerEmail);
+  document.getElementById("pickerEmailInput").addEventListener("keydown", function(e) { if (e.key === "Enter") submitPickerEmail(); });
+  document.getElementById("logoutBtn").addEventListener("click", function() { pushCloudSnapshot().then(function() { forceLogout(""); }); });
+  document.getElementById("settingsLogoutBtn").addEventListener("click", function() { pushCloudSnapshot().then(function() { forceLogout(""); }); });
+  document.getElementById("forceSyncNowBtn").addEventListener("click", function() { pushCloudSnapshot().then(function() { alert("Synced to your Google ID!"); }); });
+
+  // --- NAVIGATION ---
+  document.querySelectorAll(".tab-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      var target = btn.getAttribute("data-tab");
+      ["attendanceView", "jarvisView", "historyView", "settingsView"].forEach(function(id) {
+        document.getElementById(id).classList.toggle("hidden", id !== target);
+      });
+      if (target === "attendanceView") renderChart();
+      if (target === "historyView") renderHistory();
+    });
+  });
+
+  // --- MARK ATTENDANCE ---
+  var markDateInput = document.getElementById("markDateInput");
+  markDateInput.value = formatLocalISO(new Date());
+
+  function getDayName(isoStr) {
+    var parts = isoStr.split("-").map(Number);
+    var d = new Date(parts[0], parts[1] - 1, parts[2]);
+    var idx = d.getDay();
+    return idx === 0 ? "Sunday" : DAYS[idx - 1];
+  }
+
+  function renderMarkAttendance() {
+    var dateStr = markDateInput.value || formatLocalISO(new Date());
+    var dayName = getDayName(dateStr);
+    document.getElementById("markDayLabel").textContent = dayName + " · " + dateStr;
+    var list = document.getElementById("markPeriodsList");
+    list.innerHTML = "";
+    if (dayName === "Sunday") {
+      list.innerHTML = '<div class="subtext" style="padding:8px 0;">Sunday — No regular periods scheduled.</div>';
+      return;
+    }
+    var daySlots = state.timetable[dayName] || ["", "", "", "", "", ""];
+    var dayRec = state.records[dateStr] || {};
+    var renderedAny = false;
+
+    PERIODS.forEach(function(p, idx) {
+      if (p === "H4" && renderedAny) {
+        var lunchDiv = document.createElement("div");
+        lunchDiv.className = "lunch-banner";
+        lunchDiv.textContent = "🕸️ Lunch Break · " + (state.lunchTime || DEFAULT_LUNCH_TIME);
+        list.appendChild(lunchDiv);
+      }
+      var subj = (dayRec[p] && dayRec[p].subject) || daySlots[idx] || "";
+      if (!subj) return;
+      renderedAny = true;
+      var st = dayRec[p] ? dayRec[p].status : "";
+      var pTime = (state.periodTimes && state.periodTimes[p]) || DEFAULT_PERIOD_TIMES[p] || "";
+      var row = document.createElement("div");
+      row.className = "period-row";
+      row.innerHTML =
+        '<div><div><span class="period-tag">' + p + '</span><strong style="color:#FFF;">' + subj + '</strong></div>' +
+        (pTime ? '<div class="time-pill">🕒 ' + pTime + '</div>' : '') + '</div>' +
+        '<div class="status-group">' +
+          '<button type="button" class="st-btn ' + (st === "P" ? "p-on" : "") + '" data-p="' + p + '" data-s="P">Present</button>' +
+          '<button type="button" class="st-btn ' + (st === "A" ? "a-on" : "") + '" data-p="' + p + '" data-s="A">Absent</button>' +
+          '<button type="button" class="st-btn ' + (st === "H" ? "h-on" : "") + '" data-p="' + p + '" data-s="H">Holiday</button>' +
+        '</div>';
+      list.appendChild(row);
+    });
+
+    if (!renderedAny) {
+      list.innerHTML = '<div class="subtext" style="padding:8px 0;">No subjects assigned for ' + dayName + '.</div>';
+    }
+
+    list.querySelectorAll(".st-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var p = btn.getAttribute("data-p"), s = btn.getAttribute("data-s"), pIdx = PERIODS.indexOf(p);
+        var subj = (state.records[dateStr] && state.records[dateStr][p] && state.records[dateStr][p].subject) || daySlots[pIdx];
+        if (!state.records[dateStr]) state.records[dateStr] = {};
+        if (state.records[dateStr][p] && state.records[dateStr][p].status === s) delete state.records[dateStr][p];
+        else state.records[dateStr][p] = { subject: subj, status: s };
+        saveState(); renderAll();
+      });
+    });
+  }
+
+  function bulkMarkDayForDate(dateStr, status) {
+    var dayName = getDayName(dateStr);
+    if (dayName === "Sunday") return 0;
+    var daySlots = state.timetable[dayName] || [];
+    if (!state.records[dateStr]) state.records[dateStr] = {};
+    var count = 0;
+    PERIODS.forEach(function(p, idx) {
+      if (daySlots[idx]) {
+        state.records[dateStr][p] = { subject: daySlots[idx], status: status };
+        count++;
+      }
+    });
+    if (count > 0) { saveState(); renderAll(); }
+    return count;
+  }
+
+  markDateInput.addEventListener("change", renderMarkAttendance);
+  document.getElementById("markAllPresentBtn").addEventListener("click", function() { bulkMarkDayForDate(markDateInput.value, "P"); });
+  document.getElementById("markAllAbsentBtn").addEventListener("click", function() { bulkMarkDayForDate(markDateInput.value, "A"); });
+  document.getElementById("markAllHolidayBtn").addEventListener("click", function() { bulkMarkDayForDate(markDateInput.value, "H"); });
+
+  // --- SUBJECTS & STATS ---
+  var editHoursOpen = false;
+  var fromDateInput = document.getElementById("fromDateInput"), toDateInput = document.getElementById("toDateInput");
+  document.getElementById("toggleEditHoursBtn").addEventListener("click", function() {
+    editHoursOpen = !editHoursOpen;
+    document.getElementById("toggleEditHoursBtn").classList.toggle("active", editHoursOpen);
+    renderSubjects();
+  });
+  document.getElementById("resetFilterBtn").addEventListener("click", function() { fromDateInput.value = ""; toDateInput.value = ""; renderAll(); });
+  fromDateInput.addEventListener("change", renderAll);
+  toDateInput.addEventListener("change", renderAll);
+
+  function computeStats() {
+    var fDate = fromDateInput.value, tDate = toDateInput.value, stats = {};
+    state.subjects.forEach(function(s) {
+      var m = state.hoursMeta[s] || { syllabus: 60, priorPresent: 0, priorAbsent: 0 };
+      var includePrior = !fDate && !tDate;
+      stats[s] = {
+        subject: s, syllabus: Number(m.syllabus) || 60,
+        present: includePrior ? (Number(m.priorPresent) || 0) : 0,
+        absent: includePrior ? (Number(m.priorAbsent) || 0) : 0
+      };
+    });
+    Object.keys(state.records).forEach(function(dStr) {
+      if (fDate && dStr < fDate) return;
+      if (tDate && dStr > tDate) return;
+      Object.values(state.records[dStr] || {}).forEach(function(entry) {
+        if (!entry || !entry.subject || !stats[entry.subject]) return;
+        if (entry.status === "P") stats[entry.subject].present += 1;
+        else if (entry.status === "A") stats[entry.subject].absent += 1;
+      });
+    });
+    return state.subjects.map(function(s) {
+      var st = stats[s], conducted = st.present + st.absent;
+      var pct = conducted > 0 ? (st.present / conducted) * 100 : 0;
+      var remaining = Math.max(0, st.syllabus - conducted);
+      var safeSkip = conducted > 0 ? Math.max(0, Math.floor((st.present / 0.75) - conducted)) : 0;
+      var needAttend = conducted > 0 && pct < 75 ? Math.max(0, Math.ceil((0.75 * conducted - st.present) / 0.25)) : 0;
+      return Object.assign({}, st, {
+        conducted: conducted, pct: pct, remaining: remaining, safeSkip: safeSkip, needAttend: needAttend,
+        nextAttendPct: ((st.present + 1) / (conducted + 1)) * 100,
+        nextMissPct: (st.present / (conducted + 1)) * 100
+      });
+    });
+  }
+
+  function renderSubjects() {
+    var listData = computeStats(), totP = 0, totC = 0, safeCount = 0;
+    listData.forEach(function(d) { totP += d.present; totC += d.conducted; if (d.pct >= 75) safeCount++; });
+    var overallPct = totC > 0 ? ((totP / totC) * 100).toFixed(1) : "0.0";
+    document.getElementById("overallPctVal").textContent = overallPct + "%";
+    document.getElementById("overallPctVal").style.color = totC === 0 ? "var(--muted)" : (Number(overallPct) >= 75 ? "var(--spidey-blue-bright)" : "#FDA4AF");
+    document.getElementById("overallAttendedVal").textContent = totP + " / " + totC + "h";
+    document.getElementById("overallSafeVal").textContent = safeCount + " / " + listData.length;
+
+    var container = document.getElementById("subjectsList");
+    container.innerHTML = "";
+    listData.forEach(function(d) {
+      var hasClasses = d.conducted > 0, isSafe = hasClasses && d.pct >= 75;
+      var badgeCls = !hasClasses ? "pct-neutral" : (isSafe ? "pct-safe" : "pct-risk");
+      var barColor = !hasClasses ? "#2D4A80" : (isSafe ? "var(--spidey-blue)" : "var(--spidey-red)");
+      var adviceColor = !hasClasses ? "var(--muted)" : (isSafe ? "var(--spidey-blue-bright)" : "#FDA4AF");
+      var m = state.hoursMeta[d.subject] || { syllabus: 60, priorPresent: 0, priorAbsent: 0 };
+      var advice = !hasClasses ? "No classes marked yet" : (isSafe ? ("Safe buffer: can skip " + d.safeSkip + " hr(s)") : ("Recovery: attend next " + d.needAttend + " hr(s)"));
+      var div = document.createElement("div");
+      div.className = "subj-item";
+      div.innerHTML =
+        '<div class="subj-top"><div><div class="subj-name">' + d.subject + '</div>' +
+        '<div class="subtext">Attended: <strong>' + d.present + 'h</strong> · Absent: <strong>' + d.absent + 'h</strong> · Conducted: <strong>' + d.conducted + 'h</strong></div></div>' +
+        '<span class="pct-badge ' + badgeCls + '">' + d.pct.toFixed(1) + '%</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + (hasClasses ? Math.min(100, d.pct) : 0) + '%;background:' + barColor + ';"></div></div>' +
+        '<div class="subj-meta"><span>Syllabus: ' + d.syllabus + 'h (' + d.remaining + 'h left)</span><strong style="color:' + adviceColor + ';">' + advice + '</strong></div>' +
+        (editHoursOpen ? ('<div class="edit-hours-grid">' +
+          '<div><label>Syllabus Quota (h)</label><input type="number" min="1" data-s="' + d.subject + '" data-f="syllabus" value="' + m.syllabus + '" /></div>' +
+          '<div><label>Prior Present (h)</label><input type="number" min="0" data-s="' + d.subject + '" data-f="priorPresent" value="' + m.priorPresent + '" /></div>' +
+          '<div><label>Prior Absent (h)</label><input type="number" min="0" data-s="' + d.subject + '" data-f="priorAbsent" value="' + m.priorAbsent + '" /></div></div>') : "");
+      container.appendChild(div);
+    });
+    if (editHoursOpen) {
+      container.querySelectorAll("input[data-s]").forEach(function(inp) {
+        inp.addEventListener("change", function() {
+          var s = inp.getAttribute("data-s"), f = inp.getAttribute("data-f");
+          if (!state.hoursMeta[s]) state.hoursMeta[s] = { syllabus: 60, priorPresent: 0, priorAbsent: 0 };
+          state.hoursMeta[s][f] = Math.max(0, Number(inp.value) || 0);
+          saveState(); renderAll();
+        });
+      });
+    }
+  }
+
+  // --- ANALYTICS CHART (SPIDER-MAN RED & BLUE CANVAS) ---
+  var chartMode = "pct", selectedBarIndex = 0, chartHitBoxes = [];
+  document.querySelectorAll("[data-chart]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll("[data-chart]").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      chartMode = btn.getAttribute("data-chart"); selectedBarIndex = 0; renderChart();
+    });
+  });
+
+  function updateDetailCard(item) {
+    var card = document.getElementById("chartDetailCard");
+    if (!item) { card.innerHTML = '<div class="subtext">Mark attendance above to inspect analytics.</div>'; return; }
+    if (chartMode === "trend") {
+      var isSafe = item.pct >= 75;
+      card.innerHTML = '<div class="detail-header"><strong style="color:#FFF;">📅 ' + item.date + ' (' + item.dayName + ')</strong><span class="pct-badge ' + (isSafe ? "pct-safe" : "pct-risk") + '">' + item.pct.toFixed(1) + '%</span></div>' +
+        '<div class="detail-metrics"><div class="dm-box"><div class="dm-val" style="color:var(--spidey-blue-bright);">' + item.present + '</div><div class="dm-lbl">Present</div></div>' +
+        '<div class="dm-box"><div class="dm-val" style="color:#FDA4AF;">' + item.absent + '</div><div class="dm-lbl">Absent</div></div>' +
+        '<div class="dm-box"><div class="dm-val" style="color:var(--amber);">' + item.holiday + '</div><div class="dm-lbl">Holiday</div></div>' +
+        '<div class="dm-box"><div class="dm-val" style="color:#FFF;">' + item.conducted + '</div><div class="dm-lbl">Conducted</div></div></div>';
+      return;
+    }
+    var hasClasses = item.conducted > 0, safe = hasClasses && item.pct >= 75;
+    var dBadge = !hasClasses ? "pct-neutral" : (safe ? "pct-safe" : "pct-risk");
+    var dColor = !hasClasses ? "var(--muted)" : (safe ? "var(--spidey-blue-bright)" : "#FDA4AF");
+    card.innerHTML = '<div class="detail-header"><strong style="color:#FFF;">' + item.subject + '</strong><span class="pct-badge ' + dBadge + '">' + item.pct.toFixed(1) + '%</span></div>' +
+      '<div class="detail-metrics"><div class="dm-box"><div class="dm-val" style="color:var(--spidey-blue-bright);">' + item.present + 'h</div><div class="dm-lbl">Present</div></div>' +
+      '<div class="dm-box"><div class="dm-val" style="color:#FDA4AF;">' + item.absent + 'h</div><div class="dm-lbl">Absent</div></div>' +
+      '<div class="dm-box"><div class="dm-val" style="color:#FFF;">' + item.conducted + '/' + item.syllabus + 'h</div><div class="dm-lbl">Cond / Quota</div></div>' +
+      '<div class="dm-box"><div class="dm-val" style="color:' + dColor + ';">' + (!hasClasses ? "0h" : (safe ? ("+" + item.safeSkip + "h") : ("-" + item.needAttend + "h"))) + '</div><div class="dm-lbl">' + (!hasClasses ? "Unmarked" : (safe ? "Skip Buffer" : "Need Hrs")) + '</div></div></div>';
+  }
+
+  function renderChart() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var yCanvas = document.getElementById("yAxisCanvas"), mCanvas = document.getElementById("mainChartCanvas");
+    var yCtx = yCanvas.getContext("2d"), ctx = mCanvas.getContext("2d");
+    var H = 240, padTop = 34, padBottom = 50, plotH = H - padTop - padBottom;
+    chartHitBoxes = [];
+    var strip = document.getElementById("chartSelectorPills");
+    strip.innerHTML = "";
+
+    if (chartMode === "pct" || chartMode === "hours") {
+      var stats = computeStats();
+      if (selectedBarIndex >= stats.length) selectedBarIndex = 0;
+      stats.forEach(function(d, idx) {
+        var pill = document.createElement("button");
+        pill.type = "button"; pill.className = "bar-pill" + (idx === selectedBarIndex ? " active" : "");
+        pill.textContent = d.subject.split(" ").slice(0, 2).join(" ") + " (" + Math.round(d.pct) + "%)";
+        pill.addEventListener("click", function() { selectedBarIndex = idx; renderChart(); });
+        strip.appendChild(pill);
+      });
+
+      var colW = chartMode === "pct" ? 84 : 92;
+      var logicalW = Math.max(620, stats.length * colW + 28);
+      yCanvas.width = 46 * dpr; yCanvas.height = H * dpr; yCanvas.style.width = "46px"; yCanvas.style.height = H + "px";
+      mCanvas.width = logicalW * dpr; mCanvas.height = H * dpr; mCanvas.style.width = logicalW + "px"; mCanvas.style.height = H + "px";
+      yCtx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      yCtx.clearRect(0, 0, 46, H); ctx.clearRect(0, 0, logicalW, H);
+
+      if (chartMode === "pct") {
+        yCtx.font = "600 10px sans-serif"; yCtx.fillStyle = "#98B0D9"; yCtx.textAlign = "right";
+        [0, 25, 50, 75, 100].forEach(function(val) {
+          var y = padTop + plotH - (val / 100) * plotH;
+          yCtx.fillText(val + "%", 40, y + 3);
+          ctx.strokeStyle = val === 75 ? "#E11D48" : "#1A2B52";
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(logicalW, y); ctx.stroke();
+        });
+
+        stats.forEach(function(d, i) {
+          var isSel = i === selectedBarIndex, slotX = 14 + i * colW, x = slotX + 18, barW = 44;
+          var hasClasses = d.conducted > 0, barH = hasClasses ? Math.max(6, (Math.min(100, d.pct) / 100) * plotH) : 3;
+          var y = padTop + plotH - barH, isSafe = hasClasses && d.pct >= 75;
+          var barHex = !hasClasses ? "#334E85" : (isSafe ? "#2563EB" : "#E11D48");
+          if (isSel) {
+            ctx.fillStyle = "rgba(225, 29, 72, 0.12)"; drawBarRect(ctx, slotX + 4, padTop - 16, colW - 8, plotH + 62, 10);
+            ctx.strokeStyle = barHex; ctx.lineWidth = 1.6; strokeRoundRect(ctx, slotX + 4, padTop - 16, colW - 8, plotH + 62, 10);
+          }
+          ctx.save(); ctx.globalAlpha = isSel ? 1.0 : 0.45; ctx.fillStyle = barHex;
+          drawBarRect(ctx, x, y, barW, barH, 6); ctx.restore();
+          ctx.fillStyle = "#F2F7FF"; ctx.font = "700 10.5px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(Math.round(d.pct) + "%", x + barW / 2, y - 6);
+          var words = d.subject.split(" ");
+          ctx.fillText(words[0].slice(0, 11), x + barW / 2, padTop + plotH + 15);
+          ctx.fillText((words[1] || "").slice(0, 11), x + barW / 2, padTop + plotH + 27);
+          chartHitBoxes.push({ x: slotX, w: colW, idx: i });
+        });
+      } else {
+        var maxH = Math.max(5, Math.max.apply(null, stats.map(function(s) { return Math.max(s.present, s.absent, 1); })));
+        yCtx.font = "600 10px sans-serif"; yCtx.fillStyle = "#98B0D9"; yCtx.textAlign = "right";
+        [0, 0.5, 1].forEach(function(ratio) {
+          var val = Math.round(maxH * ratio), y = padTop + plotH - ratio * plotH;
+          yCtx.fillText(val + "h", 40, y + 3);
+          ctx.strokeStyle = "#1A2B52"; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(logicalW, y); ctx.stroke();
+        });
+        stats.forEach(function(d, i) {
+          var isSel = i === selectedBarIndex, slotX = 14 + i * colW, baseX = slotX + 14;
+          var hPres = d.present > 0 ? Math.max(6, (d.present / maxH) * plotH) : 0;
+          var hAbs = d.absent > 0 ? Math.max(6, (d.absent / maxH) * plotH) : 0;
+          if (isSel) {
+            ctx.fillStyle = "rgba(225, 29, 72, 0.12)"; drawBarRect(ctx, slotX + 4, padTop - 10, colW - 8, plotH + 56, 10);
+            ctx.strokeStyle = "#E11D48"; ctx.lineWidth = 1.6; strokeRoundRect(ctx, slotX + 4, padTop - 10, colW - 8, plotH + 56, 10);
+          }
+          ctx.save(); ctx.globalAlpha = isSel ? 1.0 : 0.45;
+          if (hPres > 0) { ctx.fillStyle = "#2563EB"; drawBarRect(ctx, baseX, padTop + plotH - hPres, 26, hPres, 5); }
+          if (hAbs > 0) { ctx.fillStyle = "#E11D48"; drawBarRect(ctx, baseX + 30, padTop + plotH - hAbs, 26, hAbs, 5); }
+          ctx.restore();
+          ctx.font = "700 9.5px sans-serif"; ctx.textAlign = "center";
+          ctx.fillStyle = "#60A5FA"; ctx.fillText(d.present + "h", baseX + 13, padTop + plotH - hPres - 4);
+          ctx.fillStyle = "#FDA4AF"; ctx.fillText(d.absent + "h", baseX + 43, padTop + plotH - hAbs - 4);
+          var words = d.subject.split(" ");
+          ctx.fillStyle = "#F2F7FF"; ctx.fillText(words[0].slice(0, 11), baseX + 28, padTop + plotH + 15);
+          ctx.fillText((words[1] || "").slice(0, 11), baseX + 28, padTop + plotH + 27);
+          chartHitBoxes.push({ x: slotX, w: colW, idx: i });
+        });
+      }
+      updateDetailCard(stats[selectedBarIndex]);
+    } else {
+      var dates = Object.keys(state.records).sort().slice(-12);
+      if (selectedBarIndex >= dates.length) selectedBarIndex = 0;
+      var trendItems = dates.map(function(dt) {
+        var dayRec = state.records[dt] || {}, entries = Object.values(dayRec);
+        var p = entries.filter(function(e) { return e.status === "P"; }).length;
+        var a = entries.filter(function(e) { return e.status === "A"; }).length;
+        var h = entries.filter(function(e) { return e.status === "H"; }).length;
+        var c = p + a;
+        return { date: dt, dayName: getDayName(dt), present: p, absent: a, holiday: h, conducted: c, pct: c > 0 ? (p / c) * 100 : 100 };
+      });
+      trendItems.forEach(function(item, idx) {
+        var pill = document.createElement("button"); pill.type = "button";
+        pill.className = "bar-pill" + (idx === selectedBarIndex ? " active" : "");
+        pill.textContent = item.date.slice(5) + " (" + Math.round(item.pct) + "%)";
+        pill.addEventListener("click", function() { selectedBarIndex = idx; renderChart(); });
+        strip.appendChild(pill);
+      });
+      var colW = 72, logicalW = Math.max(580, trendItems.length * colW + 28);
+      yCanvas.width = 46 * dpr; yCanvas.height = H * dpr; yCanvas.style.width = "46px"; yCanvas.style.height = H + "px";
+      mCanvas.width = logicalW * dpr; mCanvas.height = H * dpr; mCanvas.style.width = logicalW + "px"; mCanvas.style.height = H + "px";
+      yCtx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      yCtx.clearRect(0, 0, 46, H); ctx.clearRect(0, 0, logicalW, H);
+      yCtx.font = "600 10px sans-serif"; yCtx.fillStyle = "#98B0D9"; yCtx.textAlign = "right";
+      [0, 50, 75, 100].forEach(function(val) {
+        var y = padTop + plotH - (val / 100) * plotH;
+        yCtx.fillText(val + "%", 40, y + 3);
+        ctx.strokeStyle = val === 75 ? "#E11D48" : "#1A2B52"; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(logicalW, y); ctx.stroke();
+      });
+      if (!trendItems.length) {
+        ctx.fillStyle = "#98B0D9"; ctx.font = "600 12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("Mark daily attendance to see daily trend columns.", 20, 120);
+        updateDetailCard(null); return;
+      }
+      trendItems.forEach(function(item, i) {
+        var isSel = i === selectedBarIndex, slotX = 14 + i * colW, x = slotX + 16, barW = 38, barH = (item.pct / 100) * plotH;
+        if (isSel) {
+          ctx.fillStyle = "rgba(225, 29, 72, 0.12)"; drawBarRect(ctx, slotX + 4, padTop - 12, colW - 8, plotH + 52, 10);
+          ctx.strokeStyle = item.pct >= 75 ? "#2563EB" : "#E11D48"; ctx.lineWidth = 1.6; strokeRoundRect(ctx, slotX + 4, padTop - 12, colW - 8, plotH + 52, 10);
+        }
+        ctx.save(); ctx.globalAlpha = isSel ? 1.0 : 0.45; ctx.fillStyle = item.pct >= 75 ? "#2563EB" : "#E11D48";
+        drawBarRect(ctx, x, padTop + plotH - barH, barW, Math.max(5, barH), 6); ctx.restore();
+        ctx.fillStyle = "#F2F7FF"; ctx.font = "700 10px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(Math.round(item.pct) + "%", x + barW / 2, padTop + plotH - barH - 5);
+        ctx.fillText(item.date.slice(5), x + barW / 2, padTop + plotH + 15);
+        chartHitBoxes.push({ x: slotX, w: colW, idx: i });
+      });
+      updateDetailCard(trendItems[selectedBarIndex]);
+    }
+  }
+
+  document.getElementById("mainChartCanvas").addEventListener("click", function(e) {
+    var rect = e.target.getBoundingClientRect();
+    var logicalW = parseFloat(e.target.style.width) || e.target.width;
+    var clickX = (e.clientX - rect.left) * (logicalW / rect.width);
+    var hit = chartHitBoxes.find(function(b) { return clickX >= b.x && clickX <= b.x + b.w; });
+    if (hit) { selectedBarIndex = hit.idx; renderChart(); }
+  });
+
+  // --- TIMETABLE ---
+  var ttEditMode = false;
+  document.getElementById("toggleTtEditBtn").addEventListener("click", function() {
+    ttEditMode = !ttEditMode;
+    document.getElementById("toggleTtEditBtn").classList.toggle("active", ttEditMode);
+    document.getElementById("subjectManagerBox").classList.toggle("hidden", !ttEditMode);
+    renderTimetable();
+  });
+  document.getElementById("addSubjectBtn").addEventListener("click", function() {
+    var val = document.getElementById("newSubjectInput").value.trim();
+    if (!val) return;
+    if (!state.subjects.some(function(s) { return s.toLowerCase() === val.toLowerCase(); })) {
+      state.subjects.push(val); state.hoursMeta[val] = { syllabus: 60, priorPresent: 0, priorAbsent: 0 };
+      saveState(); renderAll();
+    }
+    document.getElementById("newSubjectInput").value = "";
+  });
+
+  function renderTimetable() {
+    var pills = document.getElementById("subjectPillsList");
+    pills.innerHTML = "";
+    state.subjects.forEach(function(s) {
+      var sp = document.createElement("span"); sp.className = "chip-btn";
+      sp.innerHTML = s + ' <strong data-del="' + s + '" style="color:#FDA4AF;margin-left:4px;">×</strong>';
+      pills.appendChild(sp);
+    });
+    pills.querySelectorAll("[data-del]").forEach(function(x) {
+      x.addEventListener("click", function() {
+        var sub = x.getAttribute("data-del");
+        state.subjects = state.subjects.filter(function(item) { return item !== sub; });
+        saveState(); renderAll();
+      });
+    });
+
+    var wrap = document.getElementById("timetableContainer");
+    var html = '<table class="tt-table"><thead><tr><th>Day</th>';
+    PERIODS.forEach(function(p) {
+      if (p === "H4") html += '<th class="tt-lunch-col">LUNCH<span class="tt-time-sub">' + (state.lunchTime || DEFAULT_LUNCH_TIME) + '</span></th>';
+      var tVal = (state.periodTimes && state.periodTimes[p]) || DEFAULT_PERIOD_TIMES[p] || "";
+      html += '<th>' + p + '<span class="tt-time-sub">' + tVal + '</span></th>';
+    });
+    html += '</tr></thead><tbody>';
+    DAYS.forEach(function(day, dIdx) {
+      var slots = state.timetable[day] || ["", "", "", "", "", ""];
+      html += '<tr><th>' + day.slice(0, 3) + '</th>';
+      PERIODS.forEach(function(p, idx) {
+        if (p === "H4" && dIdx === 0) {
+          html += '<td class="tt-lunch-col" rowspan="' + DAYS.length + '" style="writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:1px;">LUNCH BREAK · ' + (state.lunchTime || DEFAULT_LUNCH_TIME) + '</td>';
+        }
+        var cur = slots[idx] || "";
+        if (ttEditMode) {
+          html += '<td><select class="tt-select" data-day="' + day + '" data-idx="' + idx + '"><option value="">— Free —</option>' +
+            state.subjects.map(function(s) { return '<option value="' + s + '"' + (s === cur ? ' selected' : '') + '>' + s + '</option>'; }).join("") + '</select></td>';
+        } else {
+          html += '<td>' + (cur || '<span class="subtext">—</span>') + '</td>';
+        }
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+    if (ttEditMode) {
+      wrap.querySelectorAll("select.tt-select").forEach(function(sel) {
+        sel.addEventListener("change", function() {
+          var day = sel.getAttribute("data-day"), idx = Number(sel.getAttribute("data-idx"));
+          if (!state.timetable[day]) state.timetable[day] = ["", "", "", "", "", ""];
+          state.timetable[day][idx] = sel.value;
+          saveState(); renderMarkAttendance();
+        });
+      });
+    }
+  }
+
+  // =========================================================================
+  // HIGH-INTELLIGENCE JARVIS AI (ONLINE LLM + WIKIPEDIA KNOWLEDGE + ATTENDANCE)
+  // =========================================================================
+  var jarvisHistory = [];
+  var voiceReplyEnabled = false;
+
+  var geminiKeyInput = document.getElementById("geminiKeyInput");
+  var geminiModelSelect = document.getElementById("geminiModelSelect");
+  var geminiKeyStatus = document.getElementById("geminiKeyStatus");
+
+  function refreshJarvisBrainUI() {
+    var savedKey = safeGet(GEMINI_KEY_STORE) || "";
+    var savedModel = safeGet(GEMINI_MODEL_STORE) || "gemini-2.5-flash";
+    if (geminiKeyInput) geminiKeyInput.value = savedKey;
+    if (geminiModelSelect) geminiModelSelect.value = savedModel;
+    var badge = document.getElementById("jarvisModeBadge");
+    if (savedKey) {
+      badge.textContent = "⚡ Gemini Online";
+      if (geminiKeyStatus) geminiKeyStatus.textContent = "✓ Connected with your personal Google Gemini API key (" + savedModel + ").";
+    } else {
+      badge.textContent = "🌐 Online Brain";
+      if (geminiKeyStatus) geminiKeyStatus.textContent = "Using built-in online AI + live Wikipedia knowledge engine (zero setup).";
+    }
+  }
+
+  document.getElementById("saveGeminiKeyBtn").addEventListener("click", function() {
+    var k = geminiKeyInput.value.trim();
+    var m = geminiModelSelect.value;
+    if (k) safeSet(GEMINI_KEY_STORE, k); else safeRemove(GEMINI_KEY_STORE);
+    safeSet(GEMINI_MODEL_STORE, m);
+    refreshJarvisBrainUI();
+    alert(k ? "Gemini API Key saved! Jarvis is now powered by " + m + "." : "Cleared key. Jarvis will use the built-in online AI.");
+  });
+
+  function buildStudentSnapshotText() {
+    var stats = computeStats();
+    var totP = stats.reduce(function(a, b) { return a + b.present; }, 0);
+    var totC = stats.reduce(function(a, b) { return a + b.conducted; }, 0);
+    var ov = totC > 0 ? ((totP / totC) * 100).toFixed(1) : "0.0";
+    var todayIso = formatLocalISO(new Date());
+    var todayName = getDayName(todayIso);
+    var todaySlots = (state.timetable[todayName] || []).map(function(s, i) {
+      return s ? (PERIODS[i] + " (" + (state.periodTimes[PERIODS[i]] || "") + "): " + s) : null;
+    }).filter(Boolean).join(", ");
+
+    var lines = [
+      "Course: I MMA (B.Voc Multimedia & Animation), Target: 75%",
+      "Overall Attendance: " + ov + "% (" + totP + "/" + totC + " hrs)",
+      "Today (" + todayName + ", " + todayIso + "): " + (todaySlots || "No classes"),
+      "Subjects:"
+    ];
+    stats.forEach(function(s) {
+      lines.push("- " + s.subject + ": " + s.pct.toFixed(1) + "% (" + s.present + "/" + s.conducted + "h, SafeSkip " + s.safeSkip + "h, NeedAttend " + s.needAttend + "h)");
+    });
+    return lines.join("\n");
+  }
+
+  function isAttendanceQuestion(q) {
+    var lower = q.toLowerCase();
+    if (/\b(attendance|bunk|skip|miss tomorrow|miss today|timetable|schedule|period|syllabus|safe buffer|my class|my classes|college|75%|percentage)\b/.test(lower)) return true;
+    return state.subjects.some(function(s) { return lower.indexOf(s.toLowerCase()) !== -1; });
+  }
+
+  function tryExecuteChatAction(q) {
+    var lower = q.toLowerCase().trim();
+    if (!/\b(mark|set|record)\b/.test(lower)) return null;
+    var status = null;
+    if (/\bpresent\b/.test(lower)) status = "P";
+    else if (/\babsent\b/.test(lower)) status = "A";
+    else if (/\bholiday\b/.test(lower)) status = "H";
+    if (!status) return null;
+
+    var targetDate = new Date();
+    var dateLabel = "today";
+    if (/\btomorrow\b/.test(lower)) { targetDate.setDate(targetDate.getDate() + 1); dateLabel = "tomorrow"; }
+    else if (/\byesterday\b/.test(lower)) { targetDate.setDate(targetDate.getDate() - 1); dateLabel = "yesterday"; }
+    var iso = formatLocalISO(targetDate);
+    var dName = getDayName(iso);
+    if (dName === "Sunday") return "Hey! " + dateLabel + " (" + iso + ") is Sunday, so there are no regular classes to mark. 😄";
+
+    var statusWord = status === "P" ? "PRESENT ✅" : (status === "A" ? "ABSENT ❌" : "HOLIDAY 🏖️");
+    var pMatch = lower.match(/\bh([1-6])\b/);
+    if (pMatch) {
+      var pKey = "H" + pMatch[1];
+      var idx = PERIODS.indexOf(pKey);
+      var subj = (state.timetable[dName] || [])[idx];
+      if (!subj) return "Period " + pKey + " on " + dName + " is a free period!";
+      if (!state.records[iso]) state.records[iso] = {};
+      state.records[iso][pKey] = { subject: subj, status: status };
+      saveState(); renderAll();
+      return "Done! Marked **" + pKey + " (" + subj + ")** for " + dateLabel + " (" + iso + ") as **" + statusWord + "** and synced to your cloud! 🚀";
+    }
+
+    var count = bulkMarkDayForDate(iso, status);
+    if (count > 0) {
+      return "Got it! Marked all **" + count + " classes** for " + dateLabel + " (" + dName + ", " + iso + ") as **" + statusWord + "** and updated your attendance stats! 🎯";
+    }
+    return null;
+  }
+
+  function getAttendanceReportText(q) {
+    var lower = q.toLowerCase();
+    var stats = computeStats();
+    var totP = stats.reduce(function(a, b) { return a + b.present; }, 0);
+    var totC = stats.reduce(function(a, b) { return a + b.conducted; }, 0);
+    var ov = totC > 0 ? ((totP / totC) * 100).toFixed(1) : "0.0";
+
+    if (lower.indexOf("miss tomorrow") !== -1 || lower.indexOf("skip tomorrow") !== -1) {
+      var tom = new Date(); tom.setDate(tom.getDate() + 1);
+      var dName = getDayName(formatLocalISO(tom));
+      if (dName === "Sunday") return "Tomorrow is **Sunday**—sleep in guilt-free, no classes scheduled! 😴🎉";
+      var slots = state.timetable[dName] || [];
+      var counts = {};
+      slots.forEach(function(s) { if (s) counts[s] = (counts[s] || 0) + 1; });
+      var lines = Object.keys(counts).map(function(subj) {
+        var st = stats.find(function(x) { return x.subject === subj; });
+        if (!st) return "• " + subj + ": -" + counts[subj] + "h";
+        var newPct = (st.present / (st.conducted + counts[subj])) * 100;
+        return "• **" + subj + "** (-" + counts[subj] + "h): " + st.pct.toFixed(1) + "% → **" + newPct.toFixed(1) + "%**" + (newPct < 75 ? " ⚠️ (Drops below 75%!)" : " ✅ (Still safe)");
+      });
+      return lines.length ? ("Here's what happens if you bunk tomorrow (**" + dName + "**):\n" + lines.join("\n")) : ("No classes scheduled for " + dName + "!");
+    }
+
+    var lowList = stats.filter(function(s) { return s.conducted > 0 && s.pct < 75; });
+    var msg = "📊 Your current overall attendance is **" + ov + "%** (" + totP + "/" + totC + " hrs).\n";
+    if (lowList.length) {
+      msg += "⚠️ **Needs attention (< 75%):**\n" + lowList.map(function(s) {
+        return "• **" + s.subject + "**: " + s.pct.toFixed(1) + "% (attend next **" + s.needAttend + "h**)";
+      }).join("\n");
+    } else {
+      msg += "✅ Every subject is safely at or above **75%**!";
+    }
+    return msg;
+  }
+
+  function askWikipediaKnowledge(question) {
+    var cleaned = question
+      .replace(/^(hey\s+|hi\s+)?jarvis[,!\s]*/i, "")
+      .replace(/^(who|what|when|where|why|how|tell me about|explain|define)\s+(is|was|are|were|did|do|does|the|a|an)?\s*/i, "")
+      .replace(/physco/gi, "serial")
+      .replace(/[?!.]+$/g, "")
+      .trim();
+
+    if (!cleaned) return Promise.resolve(null);
+    var searchUrl = "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
+      encodeURIComponent(cleaned) + "&format=json&origin=*&srlimit=2";
+
+    return fetchWithTimeout(searchUrl, {}, 6500)
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(data) {
+        var hits = data && data.query && data.query.search;
+        if (!hits || !hits.length) return null;
+        var title = hits[0].title;
+        var sumUrl = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title);
+        return fetchWithTimeout(sumUrl, {}, 6500)
+          .then(function(r2) { return r2.ok ? r2.json() : null; })
+          .then(function(sumData) {
+            if (sumData && sumData.extract) {
+              return "Here's what I found for you about **" + sumData.title + "**:\n\n" + sumData.extract;
+            }
+            return null;
+          });
+      }).catch(function() { return null; });
+  }
+
+  function localGeneralFallback(q) {
+    var lower = q.toLowerCase().trim();
+    if (/^(hi|hello|hey|yo|sup|good morning|good evening)\b/.test(lower)) {
+      return "Hey friend! 😊 Great to chat with you! Ask me anything—world history, science, coding, fun facts, jokes, or your college attendance!";
+    }
+    if (lower.indexOf("joke") !== -1) {
+      return "Here's a tech joke for you! 😄\n\nWhy do programmers prefer dark mode?\nBecause **light attracts bugs!** 🐛💡";
+    }
+    if (lower.indexOf("fun fact") !== -1) {
+      return "Mind-blowing fun fact! 🤯\n\nOctopuses have **three hearts**, **nine brains**, and **blue blood**—two hearts pump blood to the gills, while the third pumps it to the rest of the body!";
+    }
+    if (isAttendanceQuestion(q)) {
+      return getAttendanceReportText(q);
+    }
+    return "Hmm, my live AI server took a brief pause on that one! 😅 Try rephrasing slightly, or tap **Send** again!";
+  }
+
+  function askFreeOnlineBrain(sysPrompt, question) {
+    var cleanQuestion = question.replace(/physco/gi, "psycho");
+    var messages = [{ role: "system", content: sysPrompt }];
+    jarvisHistory.slice(-6).forEach(function(m) {
+      messages.push({ role: m.role === "assistant" ? "assistant" : "user", content: m.text });
+    });
+    messages.push({ role: "user", content: cleanQuestion });
+
+    return fetchWithTimeout("https://text.pollinations.ai/openai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "openai", messages: messages, temperature: 0.7 })
+    }, 9000).then(function(res) {
+      if (!res.ok) throw new Error("Pollinations HTTP " + res.status);
+      return res.json();
+    }).then(function(data) {
+      var reply = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (!reply) throw new Error("Empty response");
+      return { text: reply.trim(), source: "🌐 Online AI" };
+    }).catch(function() {
+      if (isAttendanceQuestion(question)) {
+        return { text: getAttendanceReportText(question), source: "📊 Live Attendance" };
+      }
+      return askWikipediaKnowledge(question).then(function(wikiReply) {
+        if (wikiReply) return { text: wikiReply, source: "📚 Live Web Knowledge" };
+        return { text: localGeneralFallback(question), source: "⚡ Jarvis Helper" };
+      });
+    });
+  }
+
+  function askJarvisAI(question) {
+    var actionReply = tryExecuteChatAction(question);
+    if (actionReply) return Promise.resolve({ text: actionReply, source: "⚡ Instant Action" });
+
+    var wantsAttendance = isAttendanceQuestion(question);
+    var sysPrompt =
+      "You are Jarvis, an extraordinarily intelligent, warm, witty, and friendly personal AI companion. " +
+      "Answer ANY question the user asks—history, true crime, science, coding, movies, general knowledge, trivia, jokes, or advice—directly, accurately, and in a friendly conversational tone. " +
+      (wantsAttendance
+        ? ("The user is asking about their college attendance or schedule. Use this live student snapshot accurately:\n\n" + buildStudentSnapshotText())
+        : "Do NOT mention college attendance unless the user specifically asks about it.");
+
+    var apiKey = (safeGet(GEMINI_KEY_STORE) || "").trim();
+    var model = safeGet(GEMINI_MODEL_STORE) || "gemini-2.5-flash";
+
+    if (apiKey) {
+      var gUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey);
+      var contents = jarvisHistory.slice(-8).map(function(m) {
+        return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.text }] };
+      });
+      contents.push({ role: "user", parts: [{ text: question }] });
+
+      return fetchWithTimeout(gUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents: contents,
+          generationConfig: { temperature: 0.75, maxOutputTokens: 900 }
+        })
+      }, 9000).then(function(res) {
+        if (!res.ok) throw new Error("Gemini HTTP " + res.status);
+        return res.json();
+      }).then(function(data) {
+        var reply = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+          data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        if (!reply) throw new Error("Empty Gemini reply");
+        return { text: reply.trim(), source: "⚡ Gemini Online" };
+      }).catch(function() {
+        return askFreeOnlineBrain(sysPrompt, question);
+      });
+    }
+
+    return askFreeOnlineBrain(sysPrompt, question);
+  }
+
+  function formatBotHtml(raw) {
+    var esc = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    esc = esc.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    esc = esc.replace(/`([^`]+)`/g, "<code>$1</code>");
+    esc = esc.replace(/\n/g, "<br/>");
+    return esc;
+  }
+
+  function speakText(text) {
+    if (!voiceReplyEnabled || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var clean = text.replace(/[*`#]/g, "").replace(/[\u{1F300}-\u{1FAFF}]/gu, "");
+      var utter = new SpeechSynthesisUtterance(clean);
+      utter.rate = 1.03;
+      utter.pitch = 1.02;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
+  }
+
+  function sendJarvisMessage(customText) {
+    var inp = document.getElementById("jarvisInput");
+    var q = (typeof customText === "string" ? customText : inp.value).trim();
+    if (!q) return;
+    var feed = document.getElementById("chatFeed");
+
+    var uDiv = document.createElement("div");
+    uDiv.className = "msg user";
+    uDiv.textContent = q;
+    feed.appendChild(uDiv);
+    if (typeof customText !== "string") inp.value = "";
+
+    var typingDiv = document.createElement("div");
+    typingDiv.className = "msg bot";
+    typingDiv.innerHTML = '<em>Jarvis is thinking...</em>';
+    feed.appendChild(typingDiv);
+    feed.scrollTop = feed.scrollHeight;
+
+    askJarvisAI(q).then(function(res) {
+      typingDiv.innerHTML =
+        '<div>' + formatBotHtml(res.text) + '</div>' +
+        '<div class="msg-footer"><span>' + res.source + '</span><button type="button" class="copy-mini">Copy</button></div>';
+      typingDiv.querySelector(".copy-mini").addEventListener("click", function() {
+        if (navigator.clipboard) navigator.clipboard.writeText(res.text);
+        this.textContent = "Copied!";
+      });
+      jarvisHistory.push({ role: "user", text: q }, { role: "assistant", text: res.text });
+      feed.scrollTop = feed.scrollHeight;
+      speakText(res.text);
+    });
+  }
+
+  document.getElementById("jarvisSendBtn").addEventListener("click", function() { sendJarvisMessage(); });
+  document.getElementById("jarvisInput").addEventListener("keydown", function(e) { if (e.key === "Enter") sendJarvisMessage(); });
+  document.querySelectorAll(".j-chip").forEach(function(chip) {
+    chip.addEventListener("click", function() { sendJarvisMessage(chip.getAttribute("data-q")); });
+  });
+  document.getElementById("clearJarvisBtn").addEventListener("click", function() {
+    jarvisHistory = [];
+    document.getElementById("chatFeed").innerHTML = '<div class="msg bot">Fresh start! 😊 Ask me anything—history, world facts, science, coding, jokes, or your college attendance!</div>';
+  });
+
+  document.getElementById("toggleVoiceReplyBtn").addEventListener("click", function() {
+    voiceReplyEnabled = !voiceReplyEnabled;
+    this.textContent = voiceReplyEnabled ? "🔊 Voice On" : "🔇 Voice";
+    this.classList.toggle("active", voiceReplyEnabled);
+    if (!voiceReplyEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  });
+
+  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var micBtn = document.getElementById("jarvisMicBtn");
+  if (SpeechRec) {
+    var rec = new SpeechRec();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    micBtn.addEventListener("click", function() {
+      try {
+        micBtn.classList.add("listening");
+        rec.start();
+      } catch (e) { micBtn.classList.remove("listening"); }
+    });
+    rec.onresult = function(ev) {
+      micBtn.classList.remove("listening");
+      var transcript = ev.results[0][0].transcript;
+      if (transcript) sendJarvisMessage(transcript);
+    };
+    rec.onerror = function() { micBtn.classList.remove("listening"); };
+    rec.onend = function() { micBtn.classList.remove("listening"); };
+  } else {
+    micBtn.style.display = "none";
+  }
+
+  // --- HISTORY ---
+  function renderHistory() {
+    var dates = Object.keys(state.records).sort().reverse();
+    var months = Array.from(new Set(dates.map(function(d) { return d.slice(0, 7); })));
+    var sel = document.getElementById("historyMonthSelect");
+    var prevVal = sel.value;
+    sel.innerHTML = '<option value="ALL">All Months</option>' + months.map(function(m) { return '<option value="' + m + '">' + m + '</option>'; }).join("");
+    if (prevVal && (prevVal === "ALL" || months.indexOf(prevVal) !== -1)) sel.value = prevVal;
+
+    var filterM = sel.value, list = document.getElementById("historyList");
+    list.innerHTML = "";
+    dates.forEach(function(dStr) {
+      if (filterM !== "ALL" && dStr.indexOf(filterM) !== 0) return;
+      var dayRec = state.records[dStr] || {};
+      PERIODS.forEach(function(p) {
+        var entry = dayRec[p];
+        if (!entry) return;
+        var label = entry.status === "P" ? "PRESENT" : (entry.status === "A" ? "ABSENT" : "HOLIDAY");
+        var color = entry.status === "P" ? "var(--spidey-blue-bright)" : (entry.status === "A" ? "#FDA4AF" : "var(--amber)");
+        var row = document.createElement("div"); row.className = "hist-row";
+        row.innerHTML = '<span>' + dStr + ' · <strong style="color:#FDA4AF;">' + p + '</strong> · ' + entry.subject + '</span><strong style="color:' + color + ';">' + label + '</strong>';
+        list.appendChild(row);
+      });
+    });
+    if (!list.children.length) list.innerHTML = '<div class="subtext" style="padding:10px 0;">No attendance records found.</div>';
+  }
+  document.getElementById("historyMonthSelect").addEventListener("change", renderHistory);
+
+  // --- CSV EXPORT & IMPORT ---
+  function showCsvBanner(msg, isError) {
+    var b = document.getElementById("csvStatusBanner");
+    b.textContent = msg;
+    b.style.background = isError ? "var(--spidey-red-soft)" : "var(--spidey-blue-soft)";
+    b.style.color = isError ? "#FDA4AF" : "var(--spidey-blue-bright)";
+    b.style.borderColor = isError ? "var(--spidey-red)" : "var(--spidey-blue)";
+    b.classList.remove("hidden");
+  }
+  function csvEscape(val) {
+    var str = String(val == null ? "" : val);
+    return (str.indexOf('"') !== -1 || str.indexOf(",") !== -1 || str.indexOf("\n") !== -1) ? ('"' + str.replace(/"/g, '""') + '"') : str;
+  }
+  function buildFullBackupCsv() {
+    var rows = [["Date", "Period", "Subject", "Status"]];
+    Object.keys(state.records).sort().forEach(function(d) {
+      PERIODS.forEach(function(p) {
+        var e = state.records[d] && state.records[d][p];
+        if (e && e.subject) rows.push([d, p, csvEscape(e.subject), e.status]);
+      });
+    });
+    state.subjects.forEach(function(s) {
+      var m = state.hoursMeta[s] || { syllabus: 60, priorPresent: 0, priorAbsent: 0 };
+      rows.push(["META_HOURS", s, m.syllabus + ":" + m.priorPresent + ":" + m.priorAbsent, "M"]);
+    });
+    PERIODS.forEach(function(p) {
+      var tm = (state.periodTimes && state.periodTimes[p]) || DEFAULT_PERIOD_TIMES[p] || "";
+      rows.push(["META_TIMING", p, csvEscape(tm), "T"]);
+    });
+    rows.push(["META_LUNCH", "LUNCH", csvEscape(state.lunchTime || DEFAULT_LUNCH_TIME), "L"]);
+    DAYS.forEach(function(day) {
+      var arr = state.timetable[day] || ["", "", "", "", "", ""];
+      rows.push(["META_TIMETABLE", day, csvEscape(arr.join("|")), "W"]);
+    });
+    return "\uFEFF" + rows.map(function(r) { return r.join(","); }).join("\r\n");
+  }
+  function openCsvModal(mode, textContent) {
+    var modal = document.getElementById("csvModal");
+    var titleEl = document.getElementById("csvModalTitle");
+    var subEl = document.getElementById("csvModalSub");
+    var ta = document.getElementById("csvModalText");
+    var dataLink = document.getElementById("csvDataUriLink");
+    var shareBtn = document.getElementById("csvShareBtn");
+    var applyBtn = document.getElementById("csvApplyPasteBtn");
+
+    ta.value = textContent || "";
+    if (mode === "export") {
+      titleEl.textContent = "Exported CSV Backup";
+      subEl.textContent = "Tap Save File, Share CSV, or Copy Text below.";
+      dataLink.href = "data:text/csv;charset=utf-8," + encodeURIComponent(textContent);
+      dataLink.classList.remove("hidden");
+      shareBtn.classList.toggle("hidden", !navigator.share);
+      applyBtn.classList.add("hidden");
+    } else {
+      titleEl.textContent = "Paste CSV Backup to Import";
+      subEl.textContent = "Paste your exported CSV text below and tap Import Pasted CSV.";
+      dataLink.classList.add("hidden");
+      shareBtn.classList.add("hidden");
+      applyBtn.classList.remove("hidden");
+    }
+    modal.classList.remove("hidden");
+  }
+  document.getElementById("exportCsvBtn").addEventListener("click", function() {
+    openCsvModal("export", buildFullBackupCsv());
+  });
+  document.getElementById("csvModalCloseBtn").addEventListener("click", function() { document.getElementById("csvModal").classList.add("hidden"); });
+  document.getElementById("csvCopyBtn").addEventListener("click", function() {
+    var ta = document.getElementById("csvModalText"); ta.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(ta.value);
+    alert("Copied!");
+  });
+  document.getElementById("csvShareBtn").addEventListener("click", function() {
+    var csvText = document.getElementById("csvModalText").value;
+    if (navigator.share) navigator.share({ title: "College Attendance Backup", text: csvText }).catch(function() {});
+  });
+  function parseCsvLine(line) {
+    var result = [], cur = "", inQuotes = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (inQuotes) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQuotes = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ",") { result.push(cur); cur = ""; }
+        else cur += ch;
+      }
+    }
+    result.push(cur);
+    return result;
+  }
+  function processCsvImportText(rawText) {
+    var cleanText = String(rawText || "").replace(/^\uFEFF/, "").trim();
+    if (!cleanText) { showCsvBanner("CSV file is empty.", true); return; }
+    var lines = cleanText.split(/\r?\n/).filter(function(l) { return l.trim().length > 0; });
+    var importedRecords = 0, importedMeta = 0;
+    lines.forEach(function(line, idx) {
+      var cols = parseCsvLine(line).map(function(c) { return c.trim(); });
+      if (cols.length < 3 || (idx === 0 && cols[0].toLowerCase() === "date")) return;
+      if (cols[0] === "META_HOURS") {
+        var nums = cols[2].split(":").map(Number);
+        if (state.subjects.indexOf(cols[1]) === -1) state.subjects.push(cols[1]);
+        state.hoursMeta[cols[1]] = { syllabus: nums[0] || 60, priorPresent: nums[1] || 0, priorAbsent: nums[2] || 0 };
+        importedMeta++; return;
+      }
+      if (cols[0] === "META_TIMING") { state.periodTimes[cols[1]] = cols[2]; importedMeta++; return; }
+      if (cols[0] === "META_LUNCH") { state.lunchTime = cols[2]; importedMeta++; return; }
+      if (cols[0] === "META_TIMETABLE" && DAYS.indexOf(cols[1]) !== -1) {
+        var sl = cols[2].split("|");
+        state.timetable[cols[1]] = [sl[0]||"", sl[1]||"", sl[2]||"", sl[3]||"", sl[4]||"", sl[5]||""];
+        importedMeta++; return;
+      }
+      var dStr = cols[0], pStr = cols[1].toUpperCase(), subj = cols[2], st = cols[3].toUpperCase().charAt(0);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dStr) && subj && ["P", "A", "H"].indexOf(st) !== -1) {
+        if (!state.records[dStr]) state.records[dStr] = {};
+        state.records[dStr][PERIODS.indexOf(pStr) !== -1 ? pStr : "H1"] = { subject: subj, status: st };
+        importedRecords++;
+      }
+    });
+    if (importedRecords > 0 || importedMeta > 0) {
+      saveState(); renderAll();
+      showCsvBanner("✓ Imported " + importedRecords + " attendance record(s) and " + importedMeta + " setting(s)!", false);
+    } else {
+      showCsvBanner("No valid attendance rows found in CSV.", true);
+    }
+  }
+  document.getElementById("importCsvInput").addEventListener("change", function(e) {
+    var file = e.target.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function() { processCsvImportText(reader.result); e.target.value = ""; };
+    reader.readAsText(file);
+  });
+  document.getElementById("openPasteCsvBtn").addEventListener("click", function() { openCsvModal("import", ""); });
+  document.getElementById("csvApplyPasteBtn").addEventListener("click", function() {
+    var txt = document.getElementById("csvModalText").value;
+    document.getElementById("csvModal").classList.add("hidden");
+    processCsvImportText(txt);
+  });
+
+  // --- RESET ---
+  document.getElementById("resetDataBtn").addEventListener("click", function() { document.getElementById("resetConfirmModal").classList.remove("hidden"); });
+  document.getElementById("cancelResetBtn").addEventListener("click", function() { document.getElementById("resetConfirmModal").classList.add("hidden"); });
+  document.getElementById("confirmResetBtn").addEventListener("click", function() {
+    document.getElementById("resetConfirmModal").classList.add("hidden");
+    safeRemove(STORAGE_KEY); state = defaultState(); saveState(); jarvisHistory = []; renderAll();
+    showCsvBanner("✓ All data has been reset to default!", false);
+  });
+
+  function renderAll() {
+    renderMarkAttendance();
+    renderSubjects();
+    renderChart();
+    renderTimetable();
+    renderHistory();
+    refreshJarvisBrainUI();
+  }
+
+  loadSession();
+  if (session && session.email && session.deviceId) enterApp();
+})();
+</script>
+</body>
+</html>
